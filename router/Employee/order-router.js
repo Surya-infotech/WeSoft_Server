@@ -1,0 +1,18 @@
+const express = require("express");
+const orderrouter_employee = express.Router();
+const ordercontroller = require("../../controllers/Employee/Order/order-controller");
+const paymentcheckoutcontroller = require("../../controllers/Customer/Payment/payment-checkout-controller");
+const roleMiddleware = require("../../middlewares/roleMiddleware");
+
+
+orderrouter_employee.route("/GetDineInOrders/:branchId/:ownerId").get(roleMiddleware, ordercontroller.get_dine_in_orders);
+orderrouter_employee.route("/GetOrderByOrderNo/:orderId/:ownerId").get(roleMiddleware, ordercontroller.get_orderdetails);
+orderrouter_employee.route("/AddTableToOrder/:ownerId/:branchId/:tableId/:orderId").post(roleMiddleware, ordercontroller.add_table_to_order);
+orderrouter_employee.route("/UpdateOrderItemStatus/:ownerId").put(roleMiddleware, ordercontroller.updateItemStatus);
+orderrouter_employee.route("/UpdateKotStatus/:ownerId").put(roleMiddleware, ordercontroller.updateKotStatus);
+orderrouter_employee.route("/UpdateOrderStatus/:orderId/:ownerId").put(roleMiddleware, ordercontroller.complete_order);
+orderrouter_employee.route("/CreatePaymentLink/:orderId/:ownerId/:employeeId").post(roleMiddleware, paymentcheckoutcontroller.create_existing_order_payment_link);
+orderrouter_employee.route("/OrderPaymentLinkStatus/:orderId/:ownerId/:transactionRef").get(roleMiddleware, paymentcheckoutcontroller.get_existing_order_payment_link_status);
+
+
+module.exports = orderrouter_employee;
