@@ -27,8 +27,8 @@ function buildContactEmailHtml(options = {}) {
 </head>
 <body style="margin: 0; padding: 24px 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; color: #1e293b;">
   <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);">
-    <!-- Top Green Accent Bar -->
-    <div style="height: 6px; background: linear-gradient(90deg, #16a34a, #22c55e, #86efac);"></div>
+    <!-- Top Brand Accent Bar -->
+    <div style="height: 6px; background: linear-gradient(90deg, #6200EA, #4B00B5, #A78BFA);"></div>
 
     <div style="padding: 32px 28px 24px;">
       ${!isProduction ? '<div style="background:#edf2f7;border:1px dashed #718096;color:#4a5568;padding:6px 12px;border-radius:4px;font-size:11px;font-weight:bold;margin-bottom:20px;text-align:center;letter-spacing:0.5px;">SES SANDBOX TEST MODE</div>' : ''}
@@ -37,7 +37,7 @@ function buildContactEmailHtml(options = {}) {
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
         <tr>
           <td style="vertical-align: middle;">
-            <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: #15803d; letter-spacing: -0.3px;">
+            <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: #6200EA; letter-spacing: -0.3px;">
               ${softwareName}
             </h1>
             <p style="margin: 3px 0 0; font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px;">
@@ -54,7 +54,7 @@ function buildContactEmailHtml(options = {}) {
 
       <!-- Footer Info -->
       <p style="font-size: 13px; line-height: 1.5; color: #64748b; margin: 24px 0 0; border-top: 1px solid #e2e8f0; padding-top: 16px;">
-        ${supportEmail ? `Have questions? Reply directly to this email or reach us at <a href="mailto:${supportEmail}" style="color: #16a34a; text-decoration: none; font-weight: 600;">${supportEmail}</a>.<br />` : ""}
+        ${supportEmail ? `Have questions? Reply directly to this email or reach us at <a href="mailto:${supportEmail}" style="color: #6200EA; text-decoration: none; font-weight: 600;">${supportEmail}</a>.<br />` : ""}
         &copy; ${new Date().getFullYear()} ${softwareName} Technologies. All rights reserved.
       </p>
     </div>
