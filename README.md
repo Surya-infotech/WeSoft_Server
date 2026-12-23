@@ -36,11 +36,11 @@ AWS and Route 53 variables are optional depending on which features you use.
 - `npm start` uses **pm2-runtime** with `app.js` (see `package.json`).
 - This repository may include **`.ebextensions`** and **`.platform`** for AWS Elastic Beanstalk; adjust to your hosting target if needed.
 
-## Security and distribution (e.g. CodeCanyon)
+## Security and environment configuration
 
-- **Never** ship a real `.env`, API keys, JWT secrets, or production database URIs inside the buyer package.
-- Ship **`.env.example`** only; buyers copy it to `.env` and fill in their own secrets.
-- Before zipping for sale, search the tree for accidental keys and omit `node_modules` unless your listing explicitly includes it (buyers usually run `npm install`).
+- **Never** commit a real `.env`, API keys, JWT secrets, or production database URIs into version control.
+- Use **`.env.example`** as a template and copy it to `.env` with your environment secrets.
+- Before packaging, search the tree for accidental keys and omit `node_modules` unless explicitly needed.
 
 ## License
 
