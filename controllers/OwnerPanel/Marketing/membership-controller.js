@@ -494,7 +494,7 @@ const createMembershipGatewaySession = async ({
         amount: payableAmount,
         currency: currencyCode,
         purpose,
-        description: `${businessDoc?.businessname || branchDoc.businessname || "SavoryOps"} - ${planDoc.planname} (${membership.memberCode})`,
+        description: `${businessDoc?.businessname || branchDoc.businessname || "WeSoft"} - ${planDoc.planname} (${membership.memberCode})`,
         customer: {
             name: membership.customername || "",
             email: membership.customeremail || "",

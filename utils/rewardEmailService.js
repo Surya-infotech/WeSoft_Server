@@ -26,7 +26,7 @@ const escapeHtml = (val = "") =>
 
 function buildLoyaltyEmailHtml({
     customerName = "Valued Guest",
-    businessName = "SavoryOps Partner",
+    businessName = "WeSoft Partner",
     points = 0,
     availablePoints = 0,
     expiryLabel = "",
@@ -137,7 +137,7 @@ async function sendLoyaltyEventEmail({
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
             body: JSON.stringify({
-                softwareName: "SavoryOps",
+                softwareName: "WeSoft",
                 to: targetRecipient,
                 customerEmail: targetRecipient,
                 customerName,

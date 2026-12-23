@@ -1,7 +1,7 @@
 const AuditLog = require("../models/AdminPanel/System/auditlog-model");
 
 /**
- * Universal Audit Logging Helper for SavoryOps Administrative Actions.
+ * Universal Audit Logging Helper for WeSoft Administrative Actions.
  *
  * Automatically captures administrator identity, client network details,
  * target resource state, and diff changes. Fail-safe design ensures that
@@ -92,7 +92,7 @@ async function logAuditEvent(req, options = {}) {
                 ipAddress = "127.0.0.1";
             }
         }
-        const userAgent = req.headers["user-agent"] || "SavoryOps Admin Client";
+        const userAgent = req.headers["user-agent"] || "WeSoft Admin Client";
 
         // 3. Obtain AuditLog Model and sequential auditId
         const AuditLogModel = AuditLog(req.db);

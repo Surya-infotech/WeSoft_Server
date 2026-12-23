@@ -206,7 +206,7 @@ app.use(globalApiLimiter);
 app.use('/public', express.static(path.join(__dirname, 'public')));
 
 app.get("/Status", (req, res) => {
-    res.status(200).send("SavoryOps backend is running!");
+    res.status(200).send("WeSoft backend is running!");
 });
 
 app.use("/General", UserTyperouter);

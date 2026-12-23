@@ -223,7 +223,7 @@ const chat_with_copilot = async (req, res) => {
 
         const message = String(req.body?.message || "").trim();
         if (!message) {
-            return res.status(400).json({ message: "Please enter a question for SavoryOps AI Copilot." });
+            return res.status(400).json({ message: "Please enter a question for WeSoft AI Copilot." });
         }
 
         const branchId = parseBranchParam(req.body?.branchId ?? req.body?.selectedBranch);
@@ -281,7 +281,7 @@ const chat_with_copilot = async (req, res) => {
             .map((m) => ({ role: m.role, content: m.content }));
 
         const systemPrompt = [
-            "You are SavoryOps AI Operations Copilot for restaurant owners and managers.",
+            "You are WeSoft AI Operations Copilot for restaurant owners and managers.",
             `Respond concisely, practically, and clearly in ${language}.`,
             "Strict grounding rules:",
             "1. Use ONLY numbers and entities verified inside TENANT_TOOL_DATA JSON below.",

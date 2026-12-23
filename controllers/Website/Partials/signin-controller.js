@@ -138,7 +138,7 @@ const websiteSigninWithPhoneSendOtp = async (req, res) => {
             originalPhone: phone
         });
 
-        const message = `SavoryOps Website: ${otp} is your verification code to sign in. Valid for 5 minutes. Do not share this OTP with anyone.`;
+        const message = `WeSoft Website: ${otp} is your verification code to sign in. Valid for 5 minutes. Do not share this OTP with anyone.`;
 
         const params = {
             PhoneNumber: formattedPhone,
@@ -159,7 +159,7 @@ const websiteSigninWithPhoneSendOtp = async (req, res) => {
         }
 
         return res.status(200).json({
-            message: "An OTP has been sent to your phone to sign in to SavoryOps Website.",
+            message: "An OTP has been sent to your phone to sign in to WeSoft Website.",
             phone,
             otp,
             expiresIn: "5 minutes"

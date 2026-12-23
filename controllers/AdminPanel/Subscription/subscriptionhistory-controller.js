@@ -1723,7 +1723,7 @@ const create_paypal_order = async (req, res) => {
                 },
             ],
             application_context: {
-                brand_name: "SavoryOps",
+                brand_name: "WeSoft",
                 landing_page: "NO_PREFERENCE",
                 user_action: "PAY_NOW",
             },
@@ -1962,7 +1962,7 @@ const create_stripe_checkout_session = async (req, res) => {
         params.append("line_items[0][price_data][currency]", currencyCode.toLowerCase());
         params.append("line_items[0][price_data][unit_amount]", String(unitAmount));
         params.append("line_items[0][price_data][product_data][name]", (plan.planname ? `Subscription: ${plan.planname}` : "Subscription Plan").slice(0, 250));
-        params.append("line_items[0][price_data][product_data][description]", `SavoryOps Subscription Plan (${plan.duration || "Plan"})`.slice(0, 250));
+        params.append("line_items[0][price_data][product_data][description]", `WeSoft Subscription Plan (${plan.duration || "Plan"})`.slice(0, 250));
         params.append("line_items[0][quantity]", "1");
 
         params.append("metadata[ownerId]", String(ownerId));

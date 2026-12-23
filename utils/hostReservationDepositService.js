@@ -194,7 +194,7 @@ async function createHostReservationDepositLink({
         amount: depositAmount,
         currency: currencyCode,
         purpose: "reservation_deposit",
-        description: `${branchDoc?.businessname || reservation.businessname || "SavoryOps"} - Table Deposit (#${reservation.reservationid})`,
+        description: `${branchDoc?.businessname || reservation.businessname || "WeSoft"} - Table Deposit (#${reservation.reservationid})`,
         customer: {
             name: reservation.customername || "",
             email: "",

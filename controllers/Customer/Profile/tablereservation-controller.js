@@ -583,7 +583,7 @@ const add_tablereservation = async (req, res) => {
                     amount: depositQuote.amount,
                     currency: depositQuote.currency,
                     purpose: "reservation_deposit",
-                    description: `${businessname || branchDoc?.businessname || "SavoryOps"} - Table Deposit (#${ownerReservation.reservationid})`,
+                    description: `${businessname || branchDoc?.businessname || "WeSoft"} - Table Deposit (#${ownerReservation.reservationid})`,
                     customer: {
                         name: `${customer.customerfirstname || ""} ${customer.customerlastname || ""}`.trim(),
                         email: customer.email || "",
@@ -923,7 +923,7 @@ const retry_reservation_deposit_session = async (req, res) => {
             amount: ownerRes.deposit.amount,
             currency: currencyCode,
             purpose: "reservation_deposit",
-            description: `${ownerRes.businessname || "SavoryOps"} - Table Deposit (#${ownerRes.reservationid})`,
+            description: `${ownerRes.businessname || "WeSoft"} - Table Deposit (#${ownerRes.reservationid})`,
             customer: { name: ownerRes.customername || "", email: "", phone: ownerRes.phone || "" },
             receiptRef: transactionRef,
             successUrl,

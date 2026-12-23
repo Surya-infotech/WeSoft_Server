@@ -916,7 +916,7 @@ const forgotPasswordSendOTP = async (req, res) => {
             lastSentAt: now
         });
 
-        const message = `SavoryOps: ${otp} is your OTP to reset your password. Valid for 5 minutes. Do not share this OTP with anyone.`;
+        const message = `WeSoft: ${otp} is your OTP to reset your password. Valid for 5 minutes. Do not share this OTP with anyone.`;
 
         const params = {
             PhoneNumber: formattedPhone,
@@ -1089,7 +1089,7 @@ const forgotPasswordResendOTP = async (req, res) => {
             lastSentAt: now
         });
 
-        const message = `SavoryOps: ${otp} is your OTP to reset your password. Valid for 5 minutes. Do not share this OTP with anyone.`;
+        const message = `WeSoft: ${otp} is your OTP to reset your password. Valid for 5 minutes. Do not share this OTP with anyone.`;
 
         const params = {
             PhoneNumber: formattedPhone,

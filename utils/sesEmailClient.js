@@ -65,7 +65,7 @@ const postSesLambdaEmail = async ({
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
             body: JSON.stringify({
-                softwareName: "SavoryOps",
+                softwareName: "WeSoft",
                 to: targetRecipient,
                 customerEmail: targetRecipient,
                 customerName,

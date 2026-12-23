@@ -63,7 +63,7 @@ function buildMembershipEmailHtml(details) {
     const {
         customerName = "Valued Member",
         planName = "VIP Membership",
-        businessName = "SavoryOps Partner",
+        businessName = "WeSoft Partner",
         memberCode = "",
         expiryLabel = "Lifetime",
         amountLabel = "",
@@ -124,7 +124,7 @@ function buildMembershipEmailHtml(details) {
             </tr>` : ""}
           </table>
         </div>
-        <p style="margin:0;font-size:12px;color:#94a3b8;">Sent automatically by SavoryOps Membership Notifications.</p>
+        <p style="margin:0;font-size:12px;color:#94a3b8;">Sent automatically by WeSoft Membership Notifications.</p>
       </div>
     </div>
   </body>
@@ -188,7 +188,7 @@ async function sendMembershipEventEmail({
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
             body: JSON.stringify({
-                softwareName: "SavoryOps",
+                softwareName: "WeSoft",
                 to: targetRecipient,
                 customerEmail: targetRecipient,
                 customerName,

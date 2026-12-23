@@ -79,7 +79,7 @@ const sendDeleteAccountOtp = async (req, res) => {
             phone
         });
 
-        const message = `SavoryOps: ${otp} is your verification code to delete your account. Valid for 5 minutes. Do not share this OTP with anyone.`;
+        const message = `WeSoft: ${otp} is your verification code to delete your account. Valid for 5 minutes. Do not share this OTP with anyone.`;
         const params = {
             PhoneNumber: formattedPhone,
             Message: message,

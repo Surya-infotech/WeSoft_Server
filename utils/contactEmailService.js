@@ -5,10 +5,10 @@
  */
 function buildContactEmailHtml(options = {}) {
     const {
-        subject = "Response from SavoryOps",
+        subject = "Response from WeSoft",
         messageBody = "",
         supportEmail = "",
-        softwareName = "SavoryOps",
+        softwareName = "WeSoft",
         isProduction = true,
     } = options;
 
@@ -113,7 +113,7 @@ async function dispatchSingleContactEmail(options = {}) {
     const plainText = `Hello ${recipientName},\n\n${messageBody}\n\n---\nSavoryOps Team${supportAddress ? `\nContact: ${supportAddress}` : ""}`;
 
     const payload = {
-        softwareName: "SavoryOps",
+        softwareName: "WeSoft",
         to: targetRecipient,
         customerEmail: targetRecipient,
         customerName: recipientName,

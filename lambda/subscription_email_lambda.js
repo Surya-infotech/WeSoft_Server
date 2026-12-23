@@ -42,7 +42,7 @@ export const handler = async (event) => {
     const {
       customerEmail = payload.ownerEmail || payload.email || payload.to,
       customerName = payload.ownerName || payload.name || "Restaurant Owner",
-      softwareName = payload.softwareName || "SavoryOps",
+      softwareName = payload.softwareName || "WeSoft",
       planName = payload.planName || payload.planname || "Subscription Plan",
       amount = payload.formattedTotalAmount || payload.amount || (payload.totalAmount !== undefined ? `$${payload.totalAmount}` : "$0.00"),
       billingCycle = payload.duration || payload.billingCycle || "1 Month",

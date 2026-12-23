@@ -732,25 +732,25 @@ const LOYALTY_EVENT_COPY = {
         type: "LOYALTY_POINTS_EARNED",
         title: ({ points }) => `+${Number(points || 0)} Loyalty Points Earned!`,
         body: ({ points, businessName, orderno, availablePoints }) =>
-            `You earned ${Number(points || 0)} pts${orderno ? ` on Order #${orderno}` : ""} at ${businessName || "SavoryOps"}. Balance: ${Number(availablePoints || 0)} pts.`,
+            `You earned ${Number(points || 0)} pts${orderno ? ` on Order #${orderno}` : ""} at ${businessName || "WeSoft"}. Balance: ${Number(availablePoints || 0)} pts.`,
     },
     reward_redeemed: {
         type: "LOYALTY_REWARD_REDEEMED",
         title: ({ points }) => `Reward Redeemed (-${Number(points || 0)} pts)`,
         body: ({ points, businessName, rewardTitle, availablePoints }) =>
-            `${rewardTitle ? `Redeemed ${rewardTitle} (${Number(points || 0)} pts)` : `Redeemed ${Number(points || 0)} pts`} at ${businessName || "SavoryOps"}. Remaining balance: ${Number(availablePoints || 0)} pts.`,
+            `${rewardTitle ? `Redeemed ${rewardTitle} (${Number(points || 0)} pts)` : `Redeemed ${Number(points || 0)} pts`} at ${businessName || "WeSoft"}. Remaining balance: ${Number(availablePoints || 0)} pts.`,
     },
     birthday_bonus: {
         type: "LOYALTY_BIRTHDAY_BONUS",
         title: ({ points }) => `Happy Birthday! +${Number(points || 0)} Bonus Points`,
         body: ({ points, businessName, availablePoints }) =>
-            `${businessName || "SavoryOps"} gifted you ${Number(points || 0)} birthday loyalty points! Balance: ${Number(availablePoints || 0)} pts.`,
+            `${businessName || "WeSoft"} gifted you ${Number(points || 0)} birthday loyalty points! Balance: ${Number(availablePoints || 0)} pts.`,
     },
     expiring_soon: {
         type: "LOYALTY_EXPIRING_SOON",
         title: ({ points }) => `${Number(points || 0)} Loyalty Points Expiring Soon`,
         body: ({ points, businessName, expiryLabel }) =>
-            `You have ${Number(points || 0)} points at ${businessName || "SavoryOps"} expiring${expiryLabel ? ` on ${expiryLabel}` : " within 7 days"}. Redeem before they expire!`,
+            `You have ${Number(points || 0)} points at ${businessName || "WeSoft"} expiring${expiryLabel ? ` on ${expiryLabel}` : " within 7 days"}. Redeem before they expire!`,
     },
 };
 
@@ -887,19 +887,19 @@ const WALLET_GIFTCARD_EVENT_COPY = {
         type: "CASHBACK_EARNED",
         title: ({ amountLabel }) => `Cashback Earned (+${amountLabel})`,
         body: ({ amountLabel, businessName, orderno, balanceLabel }) =>
-            `You earned ${amountLabel} cashback${orderno ? ` on Order #${orderno}` : ""} at ${businessName || "SavoryOps"}. Wallet balance: ${balanceLabel}.`,
+            `You earned ${amountLabel} cashback${orderno ? ` on Order #${orderno}` : ""} at ${businessName || "WeSoft"}. Wallet balance: ${balanceLabel}.`,
     },
     wallet_expiring_soon: {
         type: "WALLET_EXPIRING_SOON",
         title: ({ amountLabel }) => `${amountLabel} Wallet Cashback Expiring Soon`,
         body: ({ amountLabel, businessName, expiryLabel }) =>
-            `You have ${amountLabel} cashback at ${businessName || "SavoryOps"} expiring${expiryLabel ? ` on ${expiryLabel}` : " within 7 days"}. Spend it on your next order!`,
+            `You have ${amountLabel} cashback at ${businessName || "WeSoft"} expiring${expiryLabel ? ` on ${expiryLabel}` : " within 7 days"}. Spend it on your next order!`,
     },
     gift_card_received: {
         type: "GIFT_CARD_RECEIVED",
         title: ({ amountLabel }) => `You Received a ${amountLabel} Gift Card!`,
         body: ({ businessName, amountLabel, maskedCode }) =>
-            `You received a Gift Card worth ${amountLabel} from ${businessName || "SavoryOps"}${maskedCode ? ` (${maskedCode})` : ""}. Tap to claim it to your wallet.`,
+            `You received a Gift Card worth ${amountLabel} from ${businessName || "WeSoft"}${maskedCode ? ` (${maskedCode})` : ""}. Tap to claim it to your wallet.`,
     },
 };
 

@@ -1,5 +1,5 @@
 /**
- * Universal Server-Side Pagination, Sorting, and Filtering Helper for SavoryOps
+ * Universal Server-Side Pagination, Sorting, and Filtering Helper for WeSoft
  * Handles Mongoose query pagination, regex multi-field search, and sorting.
  *
  * @param {import('mongoose').Model} model - Mongoose model instance

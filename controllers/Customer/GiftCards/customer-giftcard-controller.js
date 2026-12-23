@@ -413,7 +413,7 @@ const handleCreateGiftCardPaymentSession = async (req, res, contextResolver, def
             amount,
             currency: currencyCode,
             purpose,
-            description: `${business.businessname || "SavoryOps"} - Gift Card`,
+            description: `${business.businessname || "WeSoft"} - Gift Card`,
             customer: { name: customerName, email: customerEmail, phone: customerPhone },
             receiptRef: transactionRef,
             successUrl,

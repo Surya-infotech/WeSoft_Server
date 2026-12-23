@@ -10,7 +10,7 @@ const escapeHtml = (val = "") =>
 function buildReservationCancellationRefundEmailHtml(details = {}) {
     const {
         customerName = "Guest",
-        businessName = "SavoryOps Partner",
+        businessName = "WeSoft Partner",
         branchName = "",
         reservationNo = "",
         reservationDate = "",
@@ -114,7 +114,7 @@ function buildReservationCancellationRefundEmailHtml(details = {}) {
             </tr>` : ""}
           </table>
         </div>
-        <p style="margin:0;font-size:12px;color:#94a3b8;">Sent automatically by SavoryOps Reservations.</p>
+        <p style="margin:0;font-size:12px;color:#94a3b8;">Sent automatically by WeSoft Reservations.</p>
       </div>
     </div>
   </body>
@@ -191,7 +191,7 @@ async function sendReservationCancellationRefundEmail({
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
             body: JSON.stringify({
-                softwareName: "SavoryOps",
+                softwareName: "WeSoft",
                 to: targetRecipient,
                 customerEmail: targetRecipient,
                 customerName,

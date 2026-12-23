@@ -400,7 +400,7 @@ async function notifyCustomerOnWhatsAppOrderCompleted({
     }
 
     const orderNo = order.orderno != null ? String(order.orderno) : "N/A";
-    const businessName = order.businessname || "SavoryOps";
+    const businessName = order.businessname || "WeSoft";
     const formattedTotal = formatOrderAmount(order);
 
     const { url: orderDetailsUrl } = await resolveOrderDetailsUrl({
@@ -467,7 +467,7 @@ async function notifyCustomerOnWhatsAppOrderDelivered({
     }
 
     const orderNo = order.orderno != null ? String(order.orderno) : "N/A";
-    const businessName = order.businessname || "SavoryOps";
+    const businessName = order.businessname || "WeSoft";
     const formattedTotal = formatOrderAmount(order);
     const driverDetail = driverName ? `\n• *Delivered By:* ${driverName}` : "";
 
@@ -538,7 +538,7 @@ async function notifyCustomerOnWhatsAppOrderCancelled({
     }
 
     const orderNo = order.orderno != null ? String(order.orderno) : "N/A";
-    const businessName = order.businessname || "SavoryOps";
+    const businessName = order.businessname || "WeSoft";
     const formattedTotal = formatOrderAmount(order);
     const trimmedReason = String(cancelReason || order.cancelreason || "").trim();
     const reasonBullet = trimmedReason ? `\n• *Reason:* ${trimmedReason}` : "";
@@ -633,7 +633,7 @@ async function notifyOwnerOnWhatsAppSubscriptionPurchased({
         "",
         `🎉 *Subscription Activated Successfully!*`,
         "",
-        `Thank you for subscribing to *SavoryOps*. Your restaurant workspace is now active and ready with all plan features.`,
+        `Thank you for subscribing to *WeSoft*. Your restaurant workspace is now active and ready with all plan features.`,
         "",
         `📋 *Subscription Details:*`,
         `• *Plan:* ${resolvedPlanName}`,
@@ -646,7 +646,7 @@ async function notifyOwnerOnWhatsAppSubscriptionPurchased({
         `You can manage your restaurant operations, branches, and subscription anytime in your workspace.`,
         "",
         `Warm regards,`,
-        `*SavoryOps Team*`,
+        `*WeSoft Team*`,
     ].join("\n");
 
     return await sendWhatsAppMessage({
@@ -701,7 +701,7 @@ async function notifyOwnerOnWhatsAppSubscriptionCancelled({
         `If you wish to restore full access or explore new plans, you can renew or upgrade your subscription anytime from your workspace.`,
         "",
         `Warm regards,`,
-        `*SavoryOps Team*`,
+        `*WeSoft Team*`,
     ].join("\n");
 
     return await sendWhatsAppMessage({
@@ -717,7 +717,7 @@ async function notifyOwnerOnWhatsAppSubscriptionCancelled({
 async function notifyCustomerOnWhatsAppGiftCardVoucher({
     to,
     customerName = "Guest",
-    businessName = "SavoryOps",
+    businessName = "WeSoft",
     amountLabel = "",
     cardCodeDisplay = "",
     actionUrl = "",

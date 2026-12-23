@@ -98,7 +98,7 @@ const resolveAuthenticatedEmployeePayrollContext = async (req) => {
         currencyDetails,
         timeZone: miscSetting?.timeZone || "UTC",
         dateFormat: miscSetting?.dateFormat || "DD/MM/YYYY",
-        softwareName: generalSetting?.softwarename || "SavoryOps",
+        softwareName: generalSetting?.softwarename || "WeSoft",
     };
 };
 
@@ -183,7 +183,7 @@ const download_my_payslip_pdf = async (req, res) => {
             businessName: ctx.branch?.businessname || "",
             currencyDetails: ctx.currencyDetails,
             dateFormat: ctx.dateFormat,
-            softwareName: ctx.softwareName || "SavoryOps",
+            softwareName: ctx.softwareName || "WeSoft",
         });
         res.setHeader("Content-Type", "application/pdf");
         res.setHeader("Content-Disposition", `attachment; filename="payslip_${run.payrollRunId}.pdf"`);

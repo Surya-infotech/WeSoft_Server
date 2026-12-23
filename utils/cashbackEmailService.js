@@ -11,7 +11,7 @@ const {
  */
 function buildCashbackEmailHtml({
     customerName = "Valued Guest",
-    businessName = "SavoryOps Partner",
+    businessName = "WeSoft Partner",
     amountLabel = "$0.00",
     balanceLabel = "$0.00",
     expiryLabel = "",
@@ -21,7 +21,7 @@ function buildCashbackEmailHtml({
     isProduction = false,
 } = {}) {
     const safeName = escapeHtml(customerName || "Valued Guest");
-    const safeBiz = escapeHtml(businessName || "SavoryOps Partner");
+    const safeBiz = escapeHtml(businessName || "WeSoft Partner");
     const safeAmount = escapeHtml(amountLabel || "$0.00");
     const safeBalance = escapeHtml(balanceLabel || "$0.00");
     const safeExpiry = escapeHtml(expiryLabel || "");

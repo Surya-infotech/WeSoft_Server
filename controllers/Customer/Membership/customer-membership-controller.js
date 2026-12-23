@@ -896,7 +896,7 @@ const createMembershipCheckoutSessionShared = async ({
         amount: pricing.totalAmount,
         currency: currencyCode,
         purpose: txPurpose,
-        description: `${business.businessname || "SavoryOps"} - ${planDoc.planname} Membership`,
+        description: `${business.businessname || "WeSoft"} - ${planDoc.planname} Membership`,
         customer: {
             name: customerName,
             email: customer.email || "",

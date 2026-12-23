@@ -753,7 +753,7 @@ const create_order_payment_session = async (req, res) => {
             amount: payableAmount,
             currency: currencyCode,
             purpose: "order",
-            description: `${ctx.branchData.businessname || "SavoryOps"} - Order Checkout`,
+            description: `${ctx.branchData.businessname || "WeSoft"} - Order Checkout`,
             customer: {
                 name: `${prepared.customer.customerfirstname || ""} ${prepared.customer.customerlastname || ""}`.trim(),
                 email: prepared.customer.email || "",
@@ -1238,7 +1238,7 @@ const render_razorpay_hosted_checkout = async (req, res) => {
         }
 
         const verifyUrl = `/Customer/Order/VerifyPaymentAndComplete`;
-        const safeBrand = String(ctx.branchData?.businessname || "SavoryOps").replace(/[<>&"']/g, "");
+        const safeBrand = String(ctx.branchData?.businessname || "WeSoft").replace(/[<>&"']/g, "");
         const safeName = String(txn.customername || "").replace(/[<>&"']/g, "");
         const safePhone = String(txn.customerphone || "").replace(/[<>&"']/g, "");
 
@@ -1504,7 +1504,7 @@ const create_existing_order_payment_link = async (req, res) => {
             amount: payableAmount,
             currency: currencyCode,
             purpose: "order",
-            description: `${ctx.branchData?.businessname || "SavoryOps"} - Order #${order.orderno}`,
+            description: `${ctx.branchData?.businessname || "WeSoft"} - Order #${order.orderno}`,
             customer: {
                 name: order.customername || "",
                 email: "",
@@ -1660,7 +1660,7 @@ const render_public_pay_link_page = async (req, res) => {
         const txn = await ctx.PaymentTransactionModel.findOne({ transactionRef }).lean();
         if (!txn) return res.status(404).send("Payment link not found or expired.");
 
-        const safeBrand = String(ctx.branchData?.businessname || "SavoryOps").replace(/[<>&"']/g, "");
+        const safeBrand = String(ctx.branchData?.businessname || "WeSoft").replace(/[<>&"']/g, "");
         const safeBranch = String(ctx.branchData?.branchname || "").replace(/[<>&"']/g, "");
         const orderLabel = txn.targetEntityId || txn.pendingPayload?.existingOrderNo || "";
         const isMembershipTxn = txn.purpose === "membership" || txn.purpose === "membership_renewal";
@@ -2084,7 +2084,7 @@ const create_customer_existing_order_payment_session = async (req, res) => {
             amount: remainingDue,
             currency: currencyCode,
             purpose: "order",
-            description: `${ctx.branchData?.businessname || "SavoryOps"} - Order #${ctx.ownerOrder.orderno}`,
+            description: `${ctx.branchData?.businessname || "WeSoft"} - Order #${ctx.ownerOrder.orderno}`,
             customer: {
                 name: ctx.customer
                     ? `${ctx.customer.customerfirstname || ""} ${ctx.customer.customerlastname || ""}`.trim()

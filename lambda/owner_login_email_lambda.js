@@ -42,7 +42,7 @@ export const handler = async (event) => {
     const {
       customerEmail = payload.ownerEmail || payload.email || payload.to,
       customerName = payload.ownerName || payload.name || "Restaurant Owner",
-      softwareName = payload.softwareName || "SavoryOps",
+      softwareName = payload.softwareName || "WeSoft",
       loginTime = payload.loginTime || new Date().toUTCString(),
       ipAddress = payload.ipAddress || payload.ip || "Unknown",
       device = payload.device || "Unknown",
