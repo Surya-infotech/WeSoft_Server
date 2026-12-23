@@ -36,3 +36,7 @@ public
 *.njsproj
 *.sln
 *.sw?
+
+# Firebase service account credentials
+config/firebase-service-account.json
+firebase-service-account.json
