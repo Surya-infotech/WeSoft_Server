@@ -1711,7 +1711,7 @@ const render_public_pay_link_page = async (req, res) => {
 <style>
 body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8fafc;color:#0f172a;padding:20px}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:28px;max-width:420px;width:100%;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,.08)}
-.btn{display:inline-block;margin-top:18px;background:#028802;color:#fff;text-decoration:none;border-radius:10px;padding:13px 22px;font-size:15px;font-weight:700;width:100%;box-sizing:border-box}
+.btn{display:inline-block;margin-top:18px;background:#6200EA;color:#fff;text-decoration:none;border-radius:10px;padding:13px 22px;font-size:15px;font-weight:700;width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
