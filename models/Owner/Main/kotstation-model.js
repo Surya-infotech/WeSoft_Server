@@ -29,7 +29,7 @@ const kotStationSchema = new mongoose.Schema({
     },
     color: {
         type: String,
-        default: "#10b981",
+        default: "#6200EA",
     },
     status: {
         type: Boolean,

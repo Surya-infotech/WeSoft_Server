@@ -152,7 +152,7 @@ const tablereservationSchema = new mongoose.Schema({
         type: new mongoose.Schema({
             planname: { type: String, default: "" },
             badgeText: { type: String, default: "" },
-            badgeColor: { type: String, default: "#0d9488" },
+            badgeColor: { type: String, default: "#6200EA" },
             priorityReservation: { type: Boolean, default: false },
         }, { _id: false }),
         default: null,

@@ -177,7 +177,7 @@ const customerMembershipSchema = new mongoose.Schema({
     minOrders: { type: Number, default: 0, min: 0 },
     lookbackDays: { type: Number, default: 0, min: 0 },
     badgeText: { type: String, default: "VIP", trim: true },
-    badgeColor: { type: String, default: "#0d9488", trim: true },
+    badgeColor: { type: String, default: "#6200EA", trim: true },
     icon: { type: String, default: "crown", trim: true },
     country: { type: String, default: "", trim: true },
     currency: { type: String, default: "", trim: true, uppercase: true },

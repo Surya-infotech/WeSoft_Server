@@ -134,7 +134,7 @@ function buildGiftCardVoucherEmailHtml({
     const safeCode = escapeHtml(formattedCode || "");
     const safeExpiry = escapeHtml(expiresAtLabel || "");
     const safeQrImg = escapeHtml(qrImageUrl || "");
-    const safeAccent = "#0d9488";
+    const safeAccent = "#6200EA";
     const safeDesign = "Official Gift Card";
 
     const envNotice = isProduction

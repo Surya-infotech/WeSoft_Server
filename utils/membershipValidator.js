@@ -568,7 +568,7 @@ const validateAndComputeMembershipBenefits = async ({
         planid: Number(membership.planid),
         planname: planSource.planname || membership.planname || membership.planSnapshot?.planname || "",
         badgeText: planSource.badgeText || membership.badgeText || membership.planSnapshot?.badgeText || "VIP",
-        badgeColor: planSource.badgeColor || membership.badgeColor || membership.planSnapshot?.badgeColor || "#0d9488",
+        badgeColor: planSource.badgeColor || membership.badgeColor || membership.planSnapshot?.badgeColor || "#6200EA",
         discounttype: discountType,
         discountvalue: discountValue,
         maxdiscountamount: maxDiscountAmount,
@@ -851,7 +851,7 @@ const formatStoredReservationMembership = (reservationOrList) => {
             ? {
                 planname: m.planname || "",
                 badgeText: m.badgeText || "VIP",
-                badgeColor: m.badgeColor || "#0d9488",
+                badgeColor: m.badgeColor || "#6200EA",
                 priorityReservation: Boolean(m.priorityReservation),
             }
             : null;

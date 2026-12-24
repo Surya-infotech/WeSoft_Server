@@ -31,7 +31,7 @@ function buildCashbackEmailHtml({
     const copyMap = {
         cashback_earned: {
             badge: "Cashback Credited",
-            accent: "#059669",
+            accent: "#6200EA",
             heading: "You Earned Cashback Wallet Credit!",
             intro: () =>
                 `Great news! ${safeAmount} cashback was credited to your wallet at ${safeBiz}${safeOrderNo ? ` from Order #${safeOrderNo}` : ""}${safeRuleTitle ? ` (${safeRuleTitle})` : ""}.`,

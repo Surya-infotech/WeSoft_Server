@@ -58,7 +58,7 @@ async function resolveOptionalVipMembership({ adminDb, owner, ownerDbConnection,
         return {
             planname: active.planname || active.planSnapshot?.planname || "",
             badgeText: active.badgeText || active.planSnapshot?.badgeText || "VIP",
-            badgeColor: active.badgeColor || active.planSnapshot?.badgeColor || "#0d9488",
+            badgeColor: active.badgeColor || active.planSnapshot?.badgeColor || "#6200EA",
             priorityReservation: Boolean((active.benefits || active.planSnapshot?.benefits)?.priorityReservation),
         };
     } catch {

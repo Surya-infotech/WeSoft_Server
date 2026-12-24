@@ -8,7 +8,7 @@ const AVATAR_GRADIENTS = [
     "linear-gradient(135deg, #FF6B6B 0%, #FFE66D 100%)",
     "linear-gradient(135deg, #4E65FF 0%, #92EFFD 100%)",
     "linear-gradient(135deg, #F093FB 0%, #F5576C 100%)",
-    "linear-gradient(135deg, #11998E 0%, #38EF7D 100%)",
+    "linear-gradient(135deg, #6200EA 0%, #A78BFA 100%)",
     "linear-gradient(135deg, #FC466B 0%, #3F5EFB 100%)",
     "linear-gradient(135deg, #FA709A 0%, #FEE140 100%)",
     "linear-gradient(135deg, #00C6FF 0%, #0072FF 100%)",

@@ -41,7 +41,7 @@ function buildReservationCancellationRefundEmailHtml(details = {}) {
 
     const hasRefund = refundStatus === "succeeded" && Boolean(refundAmountLabel);
     const refundFailed = refundStatus === "failed";
-    const badgeColor = hasRefund ? "#0d9488" : refundFailed ? "#d97706" : "#dc2626";
+    const badgeColor = hasRefund ? "#6200EA" : refundFailed ? "#d97706" : "#dc2626";
     const heading =
         statusLabel === "No Show"
             ? `Reservation #${safeResNo} Marked as No Show`
@@ -98,7 +98,7 @@ function buildReservationCancellationRefundEmailHtml(details = {}) {
             </tr>` : ""}
             ${safeRefAmt ? `<tr>
               <td style="padding:6px 0;color:#64748b;">Refund Amount</td>
-              <td style="padding:6px 0;text-align:right;font-weight:700;color:#0d9488;">${safeRefAmt}</td>
+              <td style="padding:6px 0;text-align:right;font-weight:700;color:#6200EA;">${safeRefAmt}</td>
             </tr>` : ""}
             ${safeRefType ? `<tr>
               <td style="padding:6px 0;color:#64748b;">Refund Policy Outcome</td>

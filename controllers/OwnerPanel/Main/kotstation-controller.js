@@ -69,7 +69,7 @@ const add_kot_station = async (req, res) => {
         const {
             stationname,
             stationcode = "",
-            color = "#10b981",
+            color = "#6200EA",
             status = true,
             description = "",
             assignedMenus = [],
@@ -104,7 +104,7 @@ const add_kot_station = async (req, res) => {
             stationid: nextStationId,
             stationname: String(stationname).trim(),
             stationcode: String(stationcode || "").trim().toUpperCase(),
-            color: color || "#10b981",
+            color: color || "#6200EA",
             status: status !== undefined ? Boolean(status) : true,
             description: String(description || "").trim(),
             assignedMenus: Array.isArray(assignedMenus)

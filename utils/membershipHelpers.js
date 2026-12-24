@@ -232,7 +232,7 @@ const buildPlanSnapshot = (plan, branchMap = null, taxMap = null, resolvedTaxDet
         minOrders: Number(plan.minOrders || 0),
         lookbackDays: Number(plan.lookbackDays || 0),
         badgeText: plan.badgeText || "VIP",
-        badgeColor: plan.badgeColor || "#0d9488",
+        badgeColor: plan.badgeColor || "#6200EA",
         icon: plan.icon || "crown",
         country: plan.country || "",
         currency: plan.currency || "",

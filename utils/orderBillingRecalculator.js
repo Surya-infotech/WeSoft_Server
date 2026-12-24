@@ -670,7 +670,7 @@ const calculateOrderBilling = ({
             planid: activeMembership.planid,
             planname: activeMembership.planname || '',
             badgeText: activeMembership.badgeText || 'VIP',
-            badgeColor: activeMembership.badgeColor || '#0d9488',
+            badgeColor: activeMembership.badgeColor || '#6200EA',
             discounttype: activeMembership.discounttype || 'none',
             discountvalue: activeMembership.discountvalue || 0,
             maxdiscountamount: activeMembership.maxdiscountamount || 0,

@@ -59,7 +59,7 @@ const formatReservationVip = (resDoc) => {
         plain.membershipVip = {
             planname: plain.membership.planname || "",
             badgeText: plain.membership.badgeText || "VIP",
-            badgeColor: plain.membership.badgeColor || "#0d9488",
+            badgeColor: plain.membership.badgeColor || "#6200EA",
             priorityReservation: Boolean(plain.membership.priorityReservation),
         };
     }
@@ -204,7 +204,7 @@ const get_deposit_quote = async (req, res) => {
                             vipMembership = {
                                 planname: activeMember.planname || activeMember.planSnapshot?.planname || "",
                                 badgeText: activeMember.badgeText || activeMember.planSnapshot?.badgeText || "VIP",
-                                badgeColor: activeMember.badgeColor || activeMember.planSnapshot?.badgeColor || "#0d9488",
+                                badgeColor: activeMember.badgeColor || activeMember.planSnapshot?.badgeColor || "#6200EA",
                                 priorityReservation: Boolean((activeMember.benefits || activeMember.planSnapshot?.benefits)?.priorityReservation),
                             };
                         }
@@ -400,7 +400,7 @@ const add_tablereservation = async (req, res) => {
                     resolvedMembershipMeta = {
                         planname: activeMember.planname || activeMember.planSnapshot?.planname || "",
                         badgeText: activeMember.badgeText || activeMember.planSnapshot?.badgeText || "VIP",
-                        badgeColor: activeMember.badgeColor || activeMember.planSnapshot?.badgeColor || "#0d9488",
+                        badgeColor: activeMember.badgeColor || activeMember.planSnapshot?.badgeColor || "#6200EA",
                         priorityReservation: Boolean((activeMember.benefits || activeMember.planSnapshot?.benefits)?.priorityReservation),
                     };
                 }

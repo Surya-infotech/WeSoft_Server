@@ -432,7 +432,7 @@ const buildCustomer360Analytics = ({
             memberCode: activeMembershipDoc.memberCode || "",
             planname: activeMembershipDoc.planname || "",
             badgeText: activeMembershipDoc.badgeText || "VIP",
-            badgeColor: activeMembershipDoc.badgeColor || "#0d9488",
+            badgeColor: activeMembershipDoc.badgeColor || "#6200EA",
             status: activeMembershipDoc.status,
             startDate: activeMembershipDoc.startDate || null,
             endDate: activeMembershipDoc.endDate || null,
@@ -1182,7 +1182,7 @@ const computeLightweightGuestInsight = async ({
             ? {
                 planname: activeMembershipDoc.planname || "",
                 badgeText: activeMembershipDoc.badgeText || "VIP",
-                badgeColor: activeMembershipDoc.badgeColor || "#0d9488",
+                badgeColor: activeMembershipDoc.badgeColor || "#6200EA",
                 memberCode: activeMembershipDoc.memberCode || "",
             }
             : null,

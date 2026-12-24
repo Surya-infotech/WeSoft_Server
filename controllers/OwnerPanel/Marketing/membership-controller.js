@@ -373,7 +373,7 @@ const normalizePlanBody = ({ body, existingPlan = null, businessDoc, businessBra
             planname: String(body.planname ?? existingPlan?.planname ?? "").trim(),
             tagline: String(body.tagline ?? existingPlan?.tagline ?? "").trim(),
             badgeText: String(body.badgeText ?? existingPlan?.badgeText ?? "VIP").trim() || "VIP",
-            badgeColor: String(body.badgeColor ?? existingPlan?.badgeColor ?? "#0d9488").trim() || "#0d9488",
+            badgeColor: String(body.badgeColor ?? existingPlan?.badgeColor ?? "#6200EA").trim() || "#6200EA",
             icon: String(body.icon ?? existingPlan?.icon ?? "crown").trim() || "crown",
             sortOrder: Math.max(0, Number(body.sortOrder ?? existingPlan?.sortOrder ?? 1) || 0),
             planLevel: branchids.length > 0 ? "branch" : "business",

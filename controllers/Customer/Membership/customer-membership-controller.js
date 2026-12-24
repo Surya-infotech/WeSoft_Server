@@ -1245,7 +1245,7 @@ const computeCartUpsellPlan = async ({ ownerDbConnection, ownerId, businessId, b
                     price: Number(p.price || 0),
                     billingCycle: p.billingCycle || "monthly",
                     badgeText: p.badgeText || "VIP",
-                    badgeColor: p.badgeColor || "#0d9488",
+                    badgeColor: p.badgeColor || "#6200EA",
                     estimatedSavings: Math.round(savings * 100) / 100,
                     currency: currencyMeta?.currency || "USD",
                     currencysymbol: currencyMeta?.currencysymbol || "$",

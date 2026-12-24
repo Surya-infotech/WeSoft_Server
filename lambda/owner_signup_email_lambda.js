@@ -137,7 +137,7 @@ export const handler = async (event) => {
   <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; padding: 24px 12px; color: #1e293b; margin: 0;">
     <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 10px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);">
       <!-- Top Brand Accent Bar -->
-      <div style="height: 5px; background: linear-gradient(90deg, #2563eb, #3b82f6, #06b6d4);"></div>
+      <div style="height: 5px; background: linear-gradient(90deg, #6200EA, #4B00B5, #A78BFA);"></div>
 
       <div style="padding: 28px 28px 24px;">
         ${!isProd ? '<div style="background:#edf2f7;border:1px dashed #718096;color:#4a5568;padding:6px 12px;border-radius:4px;font-size:11px;font-weight:bold;margin-bottom:18px;text-align:center;letter-spacing:0.5px;">SES SANDBOX TEST MODE</div>' : ''}
@@ -146,7 +146,7 @@ export const handler = async (event) => {
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 22px;">
           <tr>
             <td style="vertical-align: middle;">
-              <h1 style="margin: 0; font-size: 22px; font-weight: 700; color: #1e40af; letter-spacing: -0.3px;">
+              <h1 style="margin: 0; font-size: 22px; font-weight: 700; color: #6200EA; letter-spacing: -0.3px;">
                 ${softwareName}
               </h1>
               <p style="margin: 2px 0 0; font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px;">
@@ -154,7 +154,7 @@ export const handler = async (event) => {
               </p>
             </td>
             <td style="text-align: right; vertical-align: middle;">
-              <span style="display: inline-block; background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 5px 12px; border-radius: 20px;">
+              <span style="display: inline-block; background-color: #EDE5FF; color: #4B00B5; border: 1px solid #C8B6FF; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 5px 12px; border-radius: 20px;">
                 🎉 Welcome Aboard
               </span>
             </td>
@@ -199,11 +199,11 @@ export const handler = async (event) => {
             </tr>
             <tr style="border-bottom: 1px solid #edf2f7;">
               <td style="padding: 9px 0; color: #64748b; font-size: 13px;">Price:</td>
-              <td style="padding: 9px 0; text-align: right; font-weight: 600; color: #16a34a; font-size: 13px;">${price}</td>
+              <td style="padding: 9px 0; text-align: right; font-weight: 600; color: #16794B; font-size: 13px;">${price}</td>
             </tr>
             <tr style="border-bottom: 1px solid #edf2f7;">
               <td style="padding: 9px 0; color: #64748b; font-size: 13px;">Status:</td>
-              <td style="padding: 9px 0; text-align: right; font-weight: 600; color: #16a34a; font-size: 13px;">${status}</td>
+              <td style="padding: 9px 0; text-align: right; font-weight: 600; color: #16794B; font-size: 13px;">${status}</td>
             </tr>
             <tr>
               <td style="padding: 9px 0; color: #64748b; font-size: 13px;">Valid Until:</td>
@@ -233,7 +233,7 @@ export const handler = async (event) => {
             <tr style="border-bottom: 1px solid #edf2f7;">
               <td style="padding: 9px 0; color: #64748b; font-size: 13px;">Dedicated Workspace:</td>
               <td style="padding: 9px 0; text-align: right; font-weight: 600; font-size: 13px;">
-                <a href="${workspaceUrl}" style="color: #2563eb; text-decoration: none;" target="_blank">${workspaceDisplay}</a>
+                <a href="${workspaceUrl}" style="color: #6200EA; text-decoration: none;" target="_blank">${workspaceDisplay}</a>
               </td>
             </tr>
             ${referralcode ? `
@@ -250,11 +250,11 @@ export const handler = async (event) => {
         </div>
 
         <!-- Action Box: Launch Workspace -->
-        <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #16a34a; border-radius: 6px; padding: 14px 16px; margin-bottom: 22px;">
-          <p style="margin: 0 0 10px; font-size: 13px; color: #166534; line-height: 1.5;">
+        <div style="background-color: #EDE5FF; border: 1px solid #C8B6FF; border-left: 4px solid #6200EA; border-radius: 6px; padding: 14px 16px; margin-bottom: 22px;">
+          <p style="margin: 0 0 10px; font-size: 13px; color: #100B29; line-height: 1.5;">
             <strong>Ready to get started?</strong> Sign in to your dedicated restaurant workspace to start configuring your menus, tables, and staff accounts.
           </p>
-          <a href="${workspaceUrl}" style="background-color: #16a34a; color: #ffffff; text-decoration: none; padding: 10px 22px; border-radius: 5px; font-weight: 600; font-size: 13px; display: inline-block;" target="_blank">
+          <a href="${workspaceUrl}" style="background-color: #6200EA; color: #ffffff; text-decoration: none; padding: 10px 22px; border-radius: 5px; font-weight: 600; font-size: 13px; display: inline-block;" target="_blank">
             Access Your Restaurant Workspace &rarr;
           </a>
         </div>
