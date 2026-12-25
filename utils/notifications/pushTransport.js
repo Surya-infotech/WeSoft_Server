@@ -89,7 +89,7 @@ function initFirebaseAdmin() {
         // 5. Check individual env variables
         if (!credential && process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY) {
             credential = cert({
-                projectId: process.env.FIREBASE_PROJECT_ID || "savoryops-notification",
+                projectId: process.env.FIREBASE_PROJECT_ID || "wesoft-57969",
                 clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
                 privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, "\n"),
             });
@@ -98,7 +98,7 @@ function initFirebaseAdmin() {
         if (credential) {
             firebaseApp = initializeApp({
                 credential,
-                projectId: process.env.FIREBASE_PROJECT_ID || "savoryops-notification",
+                projectId: process.env.FIREBASE_PROJECT_ID || "wesoft-57969",
             });
             console.log("✅ Firebase Admin SDK initialized for FCM push notifications.");
             return firebaseApp;
