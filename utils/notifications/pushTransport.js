@@ -210,7 +210,7 @@ async function sendWebPushNotification({ tokens = [], title, body, icon, url, da
         stringData[key] = String(value);
     }
     stringData.url = clickUrl;
-    const notificationTag = stringData.tag || stringData.type || "savoryops_notification";
+    const notificationTag = stringData.tag || stringData.type || "wesoft_notification";
     stringData.tag = notificationTag;
 
     let totalSuccess = 0;
