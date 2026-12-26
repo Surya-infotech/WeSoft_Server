@@ -55,7 +55,7 @@ function buildContactEmailHtml(options = {}) {
       <!-- Footer Info -->
       <p style="font-size: 13px; line-height: 1.5; color: #64748b; margin: 24px 0 0; border-top: 1px solid #e2e8f0; padding-top: 16px;">
         ${supportEmail ? `Have questions? Reply directly to this email or reach us at <a href="mailto:${supportEmail}" style="color: #6200EA; text-decoration: none; font-weight: 600;">${supportEmail}</a>.<br />` : ""}
-        &copy; ${new Date().getFullYear()} ${softwareName} Technologies. All rights reserved.
+        &copy; ${new Date().getFullYear()} VVE AZ LLC. All rights reserved.
       </p>
     </div>
   </div>
@@ -110,7 +110,7 @@ async function dispatchSingleContactEmail(options = {}) {
         isProduction,
     });
 
-    const plainText = `Hello ${recipientName},\n\n${messageBody}\n\n---\nSavoryOps Team${supportAddress ? `\nContact: ${supportAddress}` : ""}`;
+    const plainText = `Hello ${recipientName},\n\n${messageBody}\n\n---\nWeSoft Team${supportAddress ? `\nContact: ${supportAddress}` : ""}`;
 
     const payload = {
         softwareName: "WeSoft",
