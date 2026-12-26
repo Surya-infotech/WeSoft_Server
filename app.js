@@ -90,8 +90,9 @@ const parseCsvEnv = (value) =>
         .filter(Boolean);
 
 const prodAllowedOrigins = new Set([
-    "https://website.savoryops.com",
-    "https://adminpanel.savoryops.com",
+    "https://wesoft.az",
+    "https://www.wesoft.az",
+    "https://adminpanel.wesoft.az",
     ...parseCsvEnv(process.env.ALLOWED_ORIGINS),
     ...(process.env.DOMAIN_NAME ? [`https://${process.env.DOMAIN_NAME}`] : []),
     ...(process.env.WEBSITE_DOMAIN_NAME ? [`https://${process.env.WEBSITE_DOMAIN_NAME}`] : []),
@@ -115,9 +116,8 @@ const devAllowedOrigins = new Set([
 ]);
 
 const prodAllowedDomains = [
-    "savoryops.net",
-    "savoryops.com",
-    "savoryops.website",
+    "wesoft.co.az",
+    "wesoft.az",
     ...parseCsvEnv(process.env.ALLOWED_DOMAINS),
     ...parseCsvEnv(process.env.DOMAIN_NAME),
     ...parseCsvEnv(process.env.WEBSITE_DOMAIN_NAME),
