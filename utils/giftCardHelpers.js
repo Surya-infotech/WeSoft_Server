@@ -46,7 +46,7 @@ const getSigningSecret = () =>
     process.env.GIFT_CARD_QR_SECRET ||
     process.env.JWT_SECRET ||
     process.env.ENCRYPTION_SECRET_KEY ||
-    "savoryops_gift_card_qr_secret";
+    "wesoft_gift_card_qr_secret";
 
 const normalizeGiftCardCode = (rawCode) =>
     String(rawCode || "")

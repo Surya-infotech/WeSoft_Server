@@ -1,7 +1,7 @@
 const crypto = require("crypto");
 
 const ENC_PREFIX = "enc:v1:";
-const KEY_SALT = "savoryops-payment-gateway-secret-v1";
+const KEY_SALT = "wesoft-payment-gateway-secret-v1";
 let warnedFallbackKey = false;
 
 /**
