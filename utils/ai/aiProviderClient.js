@@ -223,7 +223,7 @@ const callOpenAi = async ({
                 response_format: {
                     type: "json_schema",
                     json_schema: {
-                        name: "savoryops_structured_output",
+                        name: "wesoft_structured_output",
                         strict: false,
                         schema: jsonSchema,
                     },
