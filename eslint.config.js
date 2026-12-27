@@ -14,7 +14,7 @@ const warnRecommended = Object.fromEntries(
 
 module.exports = [
     {
-        ignores: ["node_modules/**", "public/**", "seeders/**", "tmp/**"],
+        ignores: ["node_modules/**", "public/**", "tmp/**"],
     },
     {
         files: ["lambda/**/*.js"],
