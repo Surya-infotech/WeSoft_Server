@@ -142,8 +142,7 @@ const verifyOtpAndDeleteAccount = async (req, res) => {
 
         otpData.attempts += 1;
 
-        const isMasterOtp = String(otp).trim() === "123456";
-        if (String(otpData.otp) !== String(otp).trim() && !isMasterOtp) {
+        if (String(otpData.otp) !== String(otp).trim()) {
             return res.status(400).json({ message: "Incorrect OTP. Please check and try again." });
         }
 

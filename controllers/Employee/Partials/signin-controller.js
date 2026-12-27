@@ -221,38 +221,34 @@ const signinWithPhoneVerify = async (req, res) => {
             }
         }
 
-        const isMasterOtp = String(otp) === "123456";
-
-        if (!otpData && !isMasterOtp) {
+        if (!otpData) {
             return res.status(404).json({
                 message: "OTP not found or expired. Please request a new OTP."
             });
         }
 
-        if (otpData) {
-            if (Date.now() > otpData.expiresAt) {
-                employeePhoneSigninOtpStore.delete(matchedKey);
-                return res.status(400).json({
-                    message: "OTP has expired. Please request a new OTP."
-                });
-            }
-            if (otpData.attempts >= otpData.maxAttempts) {
-                employeePhoneSigninOtpStore.delete(matchedKey);
-                return res.status(429).json({
-                    message: "Maximum verification attempts exceeded. Please request a new OTP."
-                });
-            }
-            if (otpData.otp !== String(otp) && !isMasterOtp) {
-                otpData.attempts += 1;
-                const remainingAttempts = otpData.maxAttempts - otpData.attempts;
-                return res.status(400).json({
-                    message: `Invalid OTP. ${remainingAttempts} attempt(s) remaining.`,
-                    remainingAttempts
-                });
-            }
-
+        if (Date.now() > otpData.expiresAt) {
             employeePhoneSigninOtpStore.delete(matchedKey);
+            return res.status(400).json({
+                message: "OTP has expired. Please request a new OTP."
+            });
         }
+        if (otpData.attempts >= otpData.maxAttempts) {
+            employeePhoneSigninOtpStore.delete(matchedKey);
+            return res.status(429).json({
+                message: "Maximum verification attempts exceeded. Please request a new OTP."
+            });
+        }
+        if (otpData.otp !== String(otp)) {
+            otpData.attempts += 1;
+            const remainingAttempts = otpData.maxAttempts - otpData.attempts;
+            return res.status(400).json({
+                message: `Invalid OTP. ${remainingAttempts} attempt(s) remaining.`,
+                remainingAttempts
+            });
+        }
+
+        employeePhoneSigninOtpStore.delete(matchedKey);
 
         const empDb = await resolveEmployeeDb(req);
         if (!empDb) return res.status(500).json({ message: "Employee database unavailable" });

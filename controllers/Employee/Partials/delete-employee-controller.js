@@ -125,30 +125,26 @@ const verifyOtpAndDeleteAccount = async (req, res) => {
 
         const normalizedKey = String(employeeId);
         const otpData = employeeDeleteAccountOtpStore.get(normalizedKey);
-        const isMasterOtp = String(otp).trim() === "123456";
-
-        if (!otpData && !isMasterOtp) {
+        if (!otpData) {
             return res.status(404).json({ message: "OTP not found or expired. Please request a new OTP." });
         }
 
-        if (otpData) {
-            if (Date.now() > otpData.expiresAt) {
-                employeeDeleteAccountOtpStore.delete(normalizedKey);
-                return res.status(400).json({ message: "OTP has expired. Please request a new OTP." });
-            }
-
-            if (otpData.attempts >= otpData.maxAttempts) {
-                employeeDeleteAccountOtpStore.delete(normalizedKey);
-                return res.status(429).json({ message: "Maximum verification attempts exceeded. Please request a new OTP." });
-            }
-
-            if (String(otpData.otp) !== String(otp).trim() && !isMasterOtp) {
-                otpData.attempts += 1;
-                return res.status(400).json({ message: "Incorrect OTP. Please check and try again." });
-            }
-
+        if (Date.now() > otpData.expiresAt) {
             employeeDeleteAccountOtpStore.delete(normalizedKey);
+            return res.status(400).json({ message: "OTP has expired. Please request a new OTP." });
         }
+
+        if (otpData.attempts >= otpData.maxAttempts) {
+            employeeDeleteAccountOtpStore.delete(normalizedKey);
+            return res.status(429).json({ message: "Maximum verification attempts exceeded. Please request a new OTP." });
+        }
+
+        if (String(otpData.otp) !== String(otp).trim()) {
+            otpData.attempts += 1;
+            return res.status(400).json({ message: "Incorrect OTP. Please check and try again." });
+        }
+
+        employeeDeleteAccountOtpStore.delete(normalizedKey);
 
         const empDb = await resolveEmployeeConnection(req);
         if (!empDb) return res.status(500).json({ message: "Employee database unavailable" });

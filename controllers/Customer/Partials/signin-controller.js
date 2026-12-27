@@ -205,8 +205,7 @@ const signinWithPhoneVerify = async (req, res) => {
                 message: "Maximum verification attempts exceeded. Please request a new OTP."
             });
         }
-        const isMasterOtp = String(otp) === "123456";
-        if (otpData.otp !== String(otp) && !isMasterOtp) {
+        if (otpData.otp !== String(otp)) {
             otpData.attempts += 1;
             const remainingAttempts = otpData.maxAttempts - otpData.attempts;
             return res.status(400).json({
