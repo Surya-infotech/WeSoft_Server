@@ -26,7 +26,7 @@
     "backend",
     "wesoft"
   ],
-  "author": "DholakiyaNexus",
+  "author": "WeSoft",
   "license": "MIT",
   "description": "Multi-tenant restaurant management system backend API built with Node.js, Express, and MongoDB. Supports admin, owner, employee, and customer roles with comprehensive order, menu, and business management features.",
   "engines": {
