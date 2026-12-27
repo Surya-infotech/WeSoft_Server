@@ -28,7 +28,7 @@ const auditLogSchema = new mongoose.Schema({
         },
         adminEmail: {
             type: String,
-            default: "admin@savoryops.com",
+            default: "",
         },
         adminName: {
             type: String,

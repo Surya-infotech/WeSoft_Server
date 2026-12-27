@@ -57,7 +57,7 @@ async function logAuditEvent(req, options = {}) {
         // 1. Resolve Admin identity
         const user = req.user || {};
         const adminId = user.adminid ?? user._id ?? user.id ?? null;
-        const adminEmail = user.email || (req.headers["x-admin-email"] || "admin@savoryops.com");
+        const adminEmail = user.email || (req.headers["x-admin-email"]);
         const adminName = (user.adminfirstname || user.adminlastname)
             ? `${user.adminfirstname || ""} ${user.adminlastname || ""}`.trim()
             : user.name || "Super Admin";
