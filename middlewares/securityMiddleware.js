@@ -90,7 +90,7 @@ const mongoSanitizeMiddleware = (req, res, next) => {
 const STRICT_AUTH_PATTERNS = [
     /^\/General\/[^/]+\/(?:Signin|Signup|ForgotPassword)/i,
     /^\/Employee\/Attendance\/PinLookup/i,
-    /^\/(?:Customer|Website|Employee)\/General\/(?:Signin|VerifySignInPhoneOtp)/i,
+    /^\/(?:Customer|Website|Employee)\/(?:General|Setting)\/(?:Signin|VerifySignInPhoneOtp|DeleteAccountSendOtp|DeleteAccountVerifyAndDelete)/i,
     /^\/(?:Owner|Employee)\/Home\/(?:PublicPos)?CheckGiftCardBalance/i,
     /^\/(?:Customer|Website)\/GiftCards\/CheckGiftCardBalance/i,
 ];

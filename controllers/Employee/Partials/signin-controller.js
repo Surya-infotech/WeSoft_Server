@@ -4,17 +4,16 @@ const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 const DateTime = require("../../../models/Employee/Setting/datetime-model");
 const { connectEmployeeDB, getEmployeeDBConnection } = require("../../../src/employeeDB");
-const { SNSClient, PublishCommand } = require("@aws-sdk/client-sns");
-
-const AWS_REGION = process.env.AWS_REGION;
-
-const snsClient = new SNSClient({
-    region: AWS_REGION,
-    credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-    }
-});
+const {
+    generateOTP,
+    normalizePhoneForStorage,
+    formatPhoneNumber,
+    isValidE164Phone,
+    getCanonicalOtpKey,
+    checkOtpSendCooldown,
+    sendTransactionalSms,
+    mapSnsErrorToHttp,
+} = require("../../../utils/snsOtpService");
 
 const employeePhoneSigninOtpStore = new Map();
 const OTP_EXPIRY_TIME = 5 * 60 * 1000;
@@ -28,10 +27,6 @@ setInterval(() => {
     }
 }, 60000);
 
-const generateOTP = () => {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-};
-
 function generateRandomString(length) {
     const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     let result = '';
@@ -41,28 +36,12 @@ function generateRandomString(length) {
     return result;
 }
 
-const formatPhoneNumber = (phone) => {
-    if (phone.startsWith("+")) {
-        return phone.replace(/[^\d+]/g, "");
-    }
-
-    const cleaned = phone.replace(/\D/g, "");
-
-    if (cleaned.length === 10) return "+91" + cleaned;
-    if (cleaned.length === 12 && cleaned.startsWith("91")) return "+" + cleaned;
-    if (cleaned.length === 11 && cleaned.startsWith("1")) return "+" + cleaned;
-    return "+91" + cleaned;
-};
-
-const normalizePhoneForStorage = (phone) => {
-    return phone.replace(/\D/g, "");
-};
-
 const findEmployeeByPhone = async (Emp, phone) => {
     let employee = await Emp.findOne({ phone });
     if (employee) return employee;
 
     const normalizedInput = normalizePhoneForStorage(phone);
+    const canonicalInput = getCanonicalOtpKey(phone);
     if (!normalizedInput) return null;
 
     employee = await Emp.findOne({ phone: normalizedInput });
@@ -75,6 +54,7 @@ const findEmployeeByPhone = async (Emp, phone) => {
         const docPhone = normalizePhoneForStorage(String(doc.phone ?? ""));
         if (!docPhone) return false;
         if (docPhone === normalizedInput) return true;
+        if (canonicalInput && getCanonicalOtpKey(String(doc.phone ?? "")) === canonicalInput) return true;
         if (docPhone.length >= 10 && docPhone.slice(-10) === last10) return true;
         return false;
     });
@@ -145,46 +125,52 @@ const signinWithPhoneSendOtp = async (req, res) => {
         if (!phone) return res.status(400).json({ message: "Phone number is required" });
 
         const phoneRegex = /^[\d\s\-+()]+$/;
-        if (!phoneRegex.test(phone)) return res.status(400).json({ message: "Invalid phone number format" });
+        if (!phoneRegex.test(String(phone))) return res.status(400).json({ message: "Invalid phone number format" });
+
+        const formattedPhone = formatPhoneNumber(phone);
+        if (!isValidE164Phone(formattedPhone)) {
+            return res.status(400).json({
+                message: "Invalid phone number. Please provide a valid phone number with country code."
+            });
+        }
+
+        const otpKey = getCanonicalOtpKey(phone);
+        const existingOtpData = employeePhoneSigninOtpStore.get(otpKey);
+        const cooldownError = checkOtpSendCooldown(existingOtpData, { cooldownMs: 30000, maxResend: 5 });
+        if (cooldownError) {
+            return res.status(cooldownError.status).json({ message: cooldownError.message });
+        }
 
         const otp = generateOTP();
-        const formattedPhone = formatPhoneNumber(phone);
-        const normalizedPhone = normalizePhoneForStorage(phone);
-
         const now = Date.now();
         const expiresAt = now + OTP_EXPIRY_TIME;
-        employeePhoneSigninOtpStore.set(normalizedPhone, {
+        const previousSendCount = existingOtpData && now <= existingOtpData.expiresAt
+            ? (existingOtpData.sendCount || 0)
+            : 0;
+        employeePhoneSigninOtpStore.set(otpKey, {
             otp,
             expiresAt,
             attempts: 0,
             maxAttempts: 5,
-            originalPhone: phone
+            originalPhone: phone,
+            lastSentAt: now,
+            sendCount: previousSendCount + 1,
         });
 
         const message = `WeSoft: ${otp} is your OTP to sign in. Valid for 5 minutes. Do not share this OTP with anyone.`;
 
-        const params = {
-            PhoneNumber: formattedPhone,
-            Message: message,
-            MessageAttributes: {
-                "AWS.SNS.SMS.SMSType": {
-                    DataType: "String",
-                    StringValue: "Transactional"
-                }
-            }
-        };
-
         try {
-            const command = new PublishCommand(params);
-            await snsClient.send(command);
+            await sendTransactionalSms({ phoneNumber: formattedPhone, message });
         } catch (snsError) {
-            console.error("⚠️ AWS SNS SMS dispatch error (OTP is still valid):", snsError.message);
+            employeePhoneSigninOtpStore.delete(otpKey);
+            console.error("⚠️ AWS SNS SMS dispatch error (employee signin):", snsError?.message || snsError);
+            const mapped = mapSnsErrorToHttp(snsError);
+            return res.status(mapped.status).json({ message: mapped.message });
         }
 
         return res.status(200).json({
             message: "An OTP has been sent to your phone to sign in to WeSoft.",
             phone,
-            otp,
             expiresIn: "5 minutes"
         });
     } catch (error) {
@@ -206,9 +192,10 @@ const signinWithPhoneVerify = async (req, res) => {
             return res.status(400).json({ message: "Invalid OTP format. OTP must be 6 digits." });
         }
 
+        const otpKey = getCanonicalOtpKey(phone);
         const normalizedPhone = normalizePhoneForStorage(phone);
-        let otpData = employeePhoneSigninOtpStore.get(normalizedPhone);
-        let matchedKey = normalizedPhone;
+        let otpData = employeePhoneSigninOtpStore.get(otpKey) || employeePhoneSigninOtpStore.get(normalizedPhone);
+        let matchedKey = employeePhoneSigninOtpStore.has(otpKey) ? otpKey : normalizedPhone;
 
         if (!otpData && normalizedPhone.length >= 10) {
             const last10 = normalizedPhone.slice(-10);

@@ -2,18 +2,15 @@ const EmployeeModel = require("../../../models/UserType/employee-model");
 const DateTime = require("../../../models/Employee/Setting/datetime-model");
 const JobHistory = require("../../../models/Employee/Profile/jobhistory-model");
 const { deleteImageFromS3 } = require("../../../utils/s3Config-admin");
-const { SNSClient, PublishCommand } = require("@aws-sdk/client-sns");
 const { resolveEmployeeConnection } = require("../../../utils/dbConnectionResolvers");
-
-const AWS_REGION = process.env.AWS_REGION;
-
-const snsClient = new SNSClient({
-    region: AWS_REGION,
-    credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-    }
-});
+const {
+    generateOTP,
+    formatPhoneNumber,
+    isValidE164Phone,
+    checkOtpSendCooldown,
+    sendTransactionalSms,
+    mapSnsErrorToHttp,
+} = require("../../../utils/snsOtpService");
 
 const employeeDeleteAccountOtpStore = new Map();
 const OTP_EXPIRY_TIME = 5 * 60 * 1000;
@@ -26,21 +23,6 @@ setInterval(() => {
         }
     }
 }, 60000);
-
-const generateOTP = () => {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-};
-
-const formatPhoneNumber = (phone) => {
-    if (!phone) return "";
-    if (phone.startsWith("+")) {
-        return phone.replace(/[^\d+]/g, "");
-    }
-    const cleaned = phone.replace(/\D/g, "");
-    if (cleaned.length === 10) return "+1" + cleaned;
-    if (cleaned.length === 11 && cleaned.startsWith("1")) return "+" + cleaned;
-    return "+1" + cleaned;
-};
 
 const maskPhoneNumber = (phone) => {
     if (!phone) return "";
@@ -67,41 +49,50 @@ const sendDeleteAccountOtp = async (req, res) => {
             return res.status(400).json({ message: "No registered phone number found for this account." });
         }
 
-        const otp = generateOTP();
         const formattedPhone = formatPhoneNumber(phone);
+        if (!isValidE164Phone(formattedPhone)) {
+            return res.status(400).json({
+                message: "Invalid phone number. Please provide a valid phone number with country code."
+            });
+        }
+
         const normalizedKey = String(employeeId);
+        const existingOtpData = employeeDeleteAccountOtpStore.get(normalizedKey);
+        const cooldownError = checkOtpSendCooldown(existingOtpData, { cooldownMs: 30000, maxResend: 5 });
+        if (cooldownError) {
+            return res.status(cooldownError.status).json({ message: cooldownError.message });
+        }
+
+        const otp = generateOTP();
+        const now = Date.now();
+        const previousSendCount = existingOtpData && now <= existingOtpData.expiresAt
+            ? (existingOtpData.sendCount || 0)
+            : 0;
 
         employeeDeleteAccountOtpStore.set(normalizedKey, {
             otp,
-            expiresAt: Date.now() + OTP_EXPIRY_TIME,
+            expiresAt: now + OTP_EXPIRY_TIME,
             attempts: 0,
             maxAttempts: 5,
-            phone
+            phone,
+            lastSentAt: now,
+            sendCount: previousSendCount + 1,
         });
 
         const message = "WeSoft: " + otp + " is your verification code to delete your employee account. Valid for 5 minutes. Do not share this OTP with anyone.";
-        const params = {
-            PhoneNumber: formattedPhone,
-            Message: message,
-            MessageAttributes: {
-                "AWS.SNS.SMS.SMSType": {
-                    DataType: "String",
-                    StringValue: "Transactional"
-                }
-            }
-        };
 
         try {
-            const command = new PublishCommand(params);
-            await snsClient.send(command);
+            await sendTransactionalSms({ phoneNumber: formattedPhone, message });
         } catch (snsError) {
-            console.error("AWS SNS SMS dispatch error (OTP still valid):", snsError.message);
+            employeeDeleteAccountOtpStore.delete(normalizedKey);
+            console.error("⚠️ AWS SNS SMS dispatch error (employee delete):", snsError?.message || snsError);
+            const mapped = mapSnsErrorToHttp(snsError);
+            return res.status(mapped.status).json({ message: mapped.message });
         }
 
         return res.status(200).json({
             message: "Verification code sent to your registered phone number.",
             maskedPhone: maskPhoneNumber(phone),
-            otp,
             expiresIn: "5 minutes"
         });
     } catch (error) {

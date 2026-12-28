@@ -12,20 +12,18 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const moment = require("moment-timezone");
 const { uploadToS3, deleteImageFromS3 } = require("../../utils/S3uiploader");
-const { SNSClient, PublishCommand } = require("@aws-sdk/client-sns");
+const {
+    generateOTP,
+    normalizePhoneForStorage,
+    formatPhoneNumber,
+    isValidE164Phone,
+    getCanonicalOtpKey,
+    sendTransactionalSms,
+    mapSnsErrorToHttp,
+} = require("../../utils/snsOtpService");
 const { OWNER_COOKIE_NAME, getAuthCookieOptions, getAuthClearCookieOptions } = require("../../utils/cookieConfig");
 const { issueOneTimeAuthCode } = require("../../utils/authHandoffHelper");
 const { getPublicErrorPayload } = require("../../middlewares/securityMiddleware");
-
-const AWS_REGION = process.env.AWS_REGION;
-
-const snsClient = new SNSClient({
-    region: AWS_REGION,
-    credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-    }
-});
 
 const managerForgotPasswordOtpStore = new Map();
 const managerForgotPasswordVerifiedStore = new Map();
@@ -48,39 +46,20 @@ setInterval(() => {
     }
 }, 60000);
 
-const generateOTP = () => {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-};
-
-const formatPhoneNumber = (phone) => {
-    if (phone.startsWith("+")) {
-        return phone.replace(/[^\d+]/g, "");
-    }
-    let cleaned = phone.replace(/\D/g, "");
-    if (cleaned.length === 10) {
-        return "+1" + cleaned;
-    } else if (cleaned.length === 11 && cleaned.startsWith("1")) {
-        return "+" + cleaned;
-    } else {
-        return "+1" + cleaned;
-    }
-};
-
-const normalizePhoneForStorage = (phone) => {
-    return phone.replace(/\D/g, "");
-};
-
 const findManagerByPhone = async (Emp, phone, JobHistoryModel) => {
     let employee = await Emp.findOne({ phone });
     if (!employee) {
         const normalizedInput = normalizePhoneForStorage(phone);
+        const canonicalInput = getCanonicalOtpKey(phone);
         if (normalizedInput) {
             employee = await Emp.findOne({ phone: normalizedInput });
             if (!employee) {
                 const docs = await Emp.find({}).select("_id phone").lean();
-                const matched = docs.find(
-                    (doc) => normalizePhoneForStorage(String(doc.phone ?? "")) === normalizedInput
-                );
+                const matched = docs.find((doc) => {
+                    const docDigits = normalizePhoneForStorage(String(doc.phone ?? ""));
+                    const docCanonical = getCanonicalOtpKey(String(doc.phone ?? ""));
+                    return docDigits === normalizedInput || (canonicalInput && docCanonical === canonicalInput);
+                });
                 if (matched) {
                     employee = await Emp.findById(matched._id).exec();
                 }
@@ -488,8 +467,14 @@ const forgotPasswordSendOTP = async (req, res) => {
             return res.status(400).json({ message: "No account found for this phone number." });
         }
 
-        const otp = generateOTP();
         const formattedPhone = formatPhoneNumber(phone);
+        if (!isValidE164Phone(formattedPhone)) {
+            return res.status(400).json({
+                message: "Invalid phone number. Please provide a valid phone number with country code."
+            });
+        }
+
+        const otp = generateOTP();
         const normalizedPhone = normalizePhoneForStorage(phone);
 
         const now = Date.now();
@@ -507,20 +492,8 @@ const forgotPasswordSendOTP = async (req, res) => {
 
         const message = `WeSoft: ${otp} is your OTP to reset your password. Valid for 5 minutes. Do not share this OTP with anyone.`;
 
-        const params = {
-            PhoneNumber: formattedPhone,
-            Message: message,
-            MessageAttributes: {
-                'AWS.SNS.SMS.SMSType': {
-                    DataType: 'String',
-                    StringValue: 'Transactional'
-                }
-            }
-        };
-
         try {
-            const command = new PublishCommand(params);
-            await snsClient.send(command);
+            await sendTransactionalSms({ phoneNumber: formattedPhone, message });
 
             return res.status(200).json({
                 message: "OTP sent successfully to your phone number",
@@ -530,9 +503,10 @@ const forgotPasswordSendOTP = async (req, res) => {
         } catch (snsError) {
             console.error("Error sending OTP via AWS SNS:", snsError);
             managerForgotPasswordOtpStore.delete(normalizedPhone);
-            return res.status(500).json({
-                message: "Failed to send OTP. Please try again later.",
-                error: snsError.message || "Unknown error"
+            const mapped = mapSnsErrorToHttp(snsError);
+            return res.status(mapped.status).json({
+                message: mapped.message,
+                ...(process.env.NODE_ENV !== "production" ? { error: snsError.message || "Unknown error" } : {})
             });
         }
     } catch (error) {
@@ -641,20 +615,8 @@ const forgotPasswordResendOTP = async (req, res) => {
 
         const message = `WeSoft: ${otp} is your OTP to reset your password. Valid for 5 minutes. Do not share this OTP with anyone.`;
 
-        const params = {
-            PhoneNumber: formattedPhone,
-            Message: message,
-            MessageAttributes: {
-                'AWS.SNS.SMS.SMSType': {
-                    DataType: 'String',
-                    StringValue: 'Transactional'
-                }
-            }
-        };
-
         try {
-            const command = new PublishCommand(params);
-            await snsClient.send(command);
+            await sendTransactionalSms({ phoneNumber: formattedPhone, message });
 
             return res.status(200).json({
                 message: "OTP resent successfully to your phone number",
@@ -664,7 +626,8 @@ const forgotPasswordResendOTP = async (req, res) => {
         } catch (snsError) {
             console.error("Error resending OTP via AWS SNS:", snsError);
             managerForgotPasswordOtpStore.delete(normalizedPhone);
-            return res.status(500).json({ message: "Failed to resend OTP. Please try again later." });
+            const mapped = mapSnsErrorToHttp(snsError);
+            return res.status(mapped.status).json({ message: mapped.message });
         }
     } catch (error) {
         console.error("Error in manager forgotPasswordResendOTP:", error);

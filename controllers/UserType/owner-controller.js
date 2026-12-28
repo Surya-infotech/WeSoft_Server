@@ -6,7 +6,13 @@ const MiscSetting_Owner = require("../../models/Owner/System/Setting/miscsetting
 const FiscalYear_Owner = require("../../models/Owner/System/Setting/fiscalyear-model");
 const { getDatabaseConnection } = require("../../src/dbManager");
 const { uploadToS3, deleteImageFromS3 } = require("../../utils/s3Config-admin");
-const { SNSClient, PublishCommand } = require("@aws-sdk/client-sns");
+const {
+    generateOTP,
+    formatPhoneNumber,
+    isValidE164Phone,
+    sendTransactionalSms,
+    mapSnsErrorToHttp,
+} = require("../../utils/snsOtpService");
 const Plan = require("../../models/AdminPanel/Subscription/plan-model");
 const SubscriptionHistory = require("../../models/AdminPanel/Subscription/subscriptionhistory-model");
 const ReferralHistory = require("../../models/AdminPanel/Subscription/referralhistory-model");
@@ -22,16 +28,6 @@ const { issueOneTimeAuthCode } = require("../../utils/authHandoffHelper");
 const { connectEmployeeDB, getEmployeeDBConnection } = require("../../src/employeeDB");
 const Employee = require("../../models/UserType/employee-model");
 const { getPublicErrorPayload } = require("../../middlewares/securityMiddleware");
-
-const AWS_REGION = process.env.AWS_REGION;
-
-const snsClient = new SNSClient({
-    region: AWS_REGION,
-    credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-    }
-});
 
 const OTP_EXPIRY_TIME = 5 * 60 * 1000;
 const OTP_RESEND_COOLDOWN = 60 * 1000;
@@ -749,28 +745,6 @@ const updateOwner = async (req, res) => {
     }
 };
 
-const generateOTP = () => {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-};
-
-const formatPhoneNumber = (phone) => {
-    if (phone.startsWith('+')) {
-        return phone.replace(/[^\d+]/g, '');
-    }
-
-    let cleaned = phone.replace(/\D/g, '');
-
-    if (cleaned.length === 10) {
-        return '+1' + cleaned;
-    }
-    else if (cleaned.length === 11 && cleaned.startsWith('1')) {
-        return '+' + cleaned;
-    }
-    else {
-        return '+1' + cleaned;
-    }
-};
-
 const getLoginActivity = async (req, res) => {
     try {
         const { ownerid } = req.params;
@@ -900,8 +874,14 @@ const forgotPasswordSendOTP = async (req, res) => {
             return res.status(400).json({ message: "No account found for this phone number." });
         }
 
-        const otp = generateOTP();
         const formattedPhone = formatPhoneNumber(phone);
+        if (!isValidE164Phone(formattedPhone)) {
+            return res.status(400).json({
+                message: "Invalid phone number. Please provide a valid phone number with country code."
+            });
+        }
+
+        const otp = generateOTP();
         const normalizedPhone = normalizePhoneForStorage(phone);
 
         const now = Date.now();
@@ -918,20 +898,8 @@ const forgotPasswordSendOTP = async (req, res) => {
 
         const message = `WeSoft: ${otp} is your OTP to reset your password. Valid for 5 minutes. Do not share this OTP with anyone.`;
 
-        const params = {
-            PhoneNumber: formattedPhone,
-            Message: message,
-            MessageAttributes: {
-                'AWS.SNS.SMS.SMSType': {
-                    DataType: 'String',
-                    StringValue: 'Transactional'
-                }
-            }
-        };
-
         try {
-            const command = new PublishCommand(params);
-            await snsClient.send(command);
+            await sendTransactionalSms({ phoneNumber: formattedPhone, message });
 
             return res.status(200).json({
                 message: "An OTP has been sent to your registered mobile number. It is valid for 5 minutes. Do not share your OTP with anyone.",
@@ -941,30 +909,11 @@ const forgotPasswordSendOTP = async (req, res) => {
         } catch (snsError) {
             console.error("Error sending OTP via AWS SNS:", snsError);
             ownerForgotPasswordOtpStore.delete(normalizedPhone);
-
-            if (snsError.name === 'AuthorizationError' || snsError.code === 'AuthorizationError' || snsError.Error?.Code === 'AuthorizationError') {
-                return res.status(500).json({
-                    message: "SMS service is not properly configured. Please contact administrator.",
-                    error: "AWS IAM permissions not configured"
-                });
-            } else if (snsError.name === 'InvalidParameter' || snsError.code === 'InvalidParameter') {
-                return res.status(400).json({
-                    message: "Invalid phone number. Please provide a valid phone number with country code."
-                });
-            } else if (snsError.name === 'OptedOut' || snsError.code === 'OptedOut') {
-                return res.status(400).json({
-                    message: "This phone number has opted out of receiving SMS messages."
-                });
-            } else if (snsError.name === 'Throttling' || snsError.code === 'Throttling') {
-                return res.status(429).json({
-                    message: "SMS sending rate limit exceeded. Please try again later."
-                });
-            } else {
-                return res.status(500).json({
-                    message: "Failed to send OTP. Please try again later.",
-                    error: snsError.Error?.Message || snsError.message || "Unknown error"
-                });
-            }
+            const mapped = mapSnsErrorToHttp(snsError);
+            return res.status(mapped.status).json({
+                message: mapped.message,
+                ...(process.env.NODE_ENV !== "production" ? { error: snsError.Error?.Message || snsError.message || "Unknown error" } : {})
+            });
         }
     } catch (error) {
         console.error("Error in forgotPasswordSendOTP:", error);
@@ -1091,20 +1040,8 @@ const forgotPasswordResendOTP = async (req, res) => {
 
         const message = `WeSoft: ${otp} is your OTP to reset your password. Valid for 5 minutes. Do not share this OTP with anyone.`;
 
-        const params = {
-            PhoneNumber: formattedPhone,
-            Message: message,
-            MessageAttributes: {
-                'AWS.SNS.SMS.SMSType': {
-                    DataType: 'String',
-                    StringValue: 'Transactional'
-                }
-            }
-        };
-
         try {
-            const command = new PublishCommand(params);
-            await snsClient.send(command);
+            await sendTransactionalSms({ phoneNumber: formattedPhone, message });
 
             return res.status(200).json({
                 message: "OTP resent successfully to your phone number",
@@ -1114,30 +1051,11 @@ const forgotPasswordResendOTP = async (req, res) => {
         } catch (snsError) {
             console.error("Error resending OTP via AWS SNS:", snsError);
             ownerForgotPasswordOtpStore.delete(normalizedPhone);
-
-            if (snsError.name === 'AuthorizationError' || snsError.code === 'AuthorizationError' || snsError.Error?.Code === 'AuthorizationError') {
-                return res.status(500).json({
-                    message: "SMS service is not properly configured. Please contact administrator.",
-                    error: "AWS IAM permissions not configured"
-                });
-            } else if (snsError.name === 'InvalidParameter' || snsError.code === 'InvalidParameter') {
-                return res.status(400).json({
-                    message: "Invalid phone number. Please provide a valid phone number with country code."
-                });
-            } else if (snsError.name === 'OptedOut' || snsError.code === 'OptedOut') {
-                return res.status(400).json({
-                    message: "This phone number has opted out of receiving SMS messages."
-                });
-            } else if (snsError.name === 'Throttling' || snsError.code === 'Throttling') {
-                return res.status(429).json({
-                    message: "SMS sending rate limit exceeded. Please try again later."
-                });
-            } else {
-                return res.status(500).json({
-                    message: "Failed to resend OTP. Please try again later.",
-                    error: snsError.Error?.Message || snsError.message || "Unknown error"
-                });
-            }
+            const mapped = mapSnsErrorToHttp(snsError);
+            return res.status(mapped.status).json({
+                message: mapped.message,
+                ...(process.env.NODE_ENV !== "production" ? { error: snsError.Error?.Message || snsError.message || "Unknown error" } : {})
+            });
         }
     } catch (error) {
         console.log("Error in forgotPasswordResendOTP function:", error);

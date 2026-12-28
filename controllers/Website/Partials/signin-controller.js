@@ -1,19 +1,18 @@
 const Customer = require("../../../models/UserType/customer-model");
 const jwt = require("jsonwebtoken");
 const DateTime = require("../../../models/Customer/Setting/datetime-model");
-const { SNSClient, PublishCommand } = require("@aws-sdk/client-sns");
+const {
+    generateOTP,
+    normalizePhoneForStorage,
+    formatPhoneNumber,
+    isValidE164Phone,
+    getCanonicalOtpKey,
+    checkOtpSendCooldown,
+    sendTransactionalSms,
+    mapSnsErrorToHttp,
+} = require("../../../utils/snsOtpService");
 const { CUSTOMER_COOKIE_NAME, getAuthCookieOptions } = require("../../../utils/cookieConfig");
 const { resolveCustomerConnection } = require("../../../utils/dbConnectionResolvers");
-
-const AWS_REGION = process.env.AWS_REGION;
-
-const snsClient = new SNSClient({
-    region: AWS_REGION,
-    credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-    }
-});
 
 const websitePhoneSigninOtpStore = new Map();
 const OTP_EXPIRY_TIME = 5 * 60 * 1000;
@@ -27,44 +26,23 @@ setInterval(() => {
     }
 }, 60000);
 
-const generateOTP = () => {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-};
-
-const formatPhoneNumber = (phone) => {
-    if (phone.startsWith("+")) {
-        return phone.replace(/[^\d+]/g, "");
-    }
-
-    const cleaned = phone.replace(/\D/g, "");
-
-    if (cleaned.length === 10) {
-        return "+1" + cleaned;
-    }
-    if (cleaned.length === 11 && cleaned.startsWith("1")) {
-        return "+" + cleaned;
-    }
-    return "+1" + cleaned;
-};
-
-const normalizePhoneForStorage = (phone) => {
-    return phone.replace(/\D/g, "");
-};
-
 const findCustomerByPhone = async (Cus, phone) => {
     let customer = await Cus.findOne({ phone });
     if (customer) return customer;
 
     const normalizedInput = normalizePhoneForStorage(phone);
+    const canonicalInput = getCanonicalOtpKey(phone);
     if (!normalizedInput) return null;
 
     customer = await Cus.findOne({ phone: normalizedInput });
     if (customer) return customer;
 
     const docs = await Cus.find({}).select("_id phone").lean();
-    const matched = docs.find(
-        (doc) => normalizePhoneForStorage(String(doc.phone ?? "")) === normalizedInput
-    );
+    const matched = docs.find((doc) => {
+        const docDigits = normalizePhoneForStorage(String(doc.phone ?? ""));
+        const docCanonical = getCanonicalOtpKey(String(doc.phone ?? ""));
+        return docDigits === normalizedInput || (canonicalInput && docCanonical === canonicalInput);
+    });
     if (!matched) return null;
     const doc = await Cus.findById(matched._id).exec();
     return doc || null;
@@ -122,46 +100,52 @@ const websiteSigninWithPhoneSendOtp = async (req, res) => {
         if (!phone) return res.status(400).json({ message: "Phone number is required" });
 
         const phoneRegex = /^[\d\s\-+()]+$/;
-        if (!phoneRegex.test(phone)) return res.status(400).json({ message: "Invalid phone number format" });
+        if (!phoneRegex.test(String(phone))) return res.status(400).json({ message: "Invalid phone number format" });
+
+        const formattedPhone = formatPhoneNumber(phone);
+        if (!isValidE164Phone(formattedPhone)) {
+            return res.status(400).json({
+                message: "Invalid phone number. Please provide a valid phone number with country code."
+            });
+        }
+
+        const otpKey = getCanonicalOtpKey(phone);
+        const existingOtpData = websitePhoneSigninOtpStore.get(otpKey);
+        const cooldownError = checkOtpSendCooldown(existingOtpData, { cooldownMs: 30000, maxResend: 5 });
+        if (cooldownError) {
+            return res.status(cooldownError.status).json({ message: cooldownError.message });
+        }
 
         const otp = generateOTP();
-        const formattedPhone = formatPhoneNumber(phone);
-        const normalizedPhone = normalizePhoneForStorage(phone);
-
         const now = Date.now();
         const expiresAt = now + OTP_EXPIRY_TIME;
-        websitePhoneSigninOtpStore.set(normalizedPhone, {
+        const previousSendCount = existingOtpData && now <= existingOtpData.expiresAt
+            ? (existingOtpData.sendCount || 0)
+            : 0;
+        websitePhoneSigninOtpStore.set(otpKey, {
             otp,
             expiresAt,
             attempts: 0,
             maxAttempts: 5,
-            originalPhone: phone
+            originalPhone: phone,
+            lastSentAt: now,
+            sendCount: previousSendCount + 1,
         });
 
         const message = `WeSoft Website: ${otp} is your verification code to sign in. Valid for 5 minutes. Do not share this OTP with anyone.`;
 
-        const params = {
-            PhoneNumber: formattedPhone,
-            Message: message,
-            MessageAttributes: {
-                "AWS.SNS.SMS.SMSType": {
-                    DataType: "String",
-                    StringValue: "Transactional"
-                }
-            }
-        };
-
         try {
-            const command = new PublishCommand(params);
-            await snsClient.send(command);
+            await sendTransactionalSms({ phoneNumber: formattedPhone, message });
         } catch (snsError) {
-            console.error("⚠️ AWS SNS SMS dispatch error for website (OTP is still valid):", snsError.message);
+            websitePhoneSigninOtpStore.delete(otpKey);
+            console.error("⚠️ AWS SNS SMS dispatch error for website:", snsError?.message || snsError);
+            const mapped = mapSnsErrorToHttp(snsError);
+            return res.status(mapped.status).json({ message: mapped.message });
         }
 
         return res.status(200).json({
             message: "An OTP has been sent to your phone to sign in to WeSoft Website.",
             phone,
-            otp,
             expiresIn: "5 minutes"
         });
     } catch (error) {
@@ -183,8 +167,10 @@ const websiteSigninWithPhoneVerify = async (req, res) => {
             return res.status(400).json({ message: "Invalid OTP format. OTP must be 6 digits." });
         }
 
-        const normalizedPhone = normalizePhoneForStorage(phone);
-        const otpData = websitePhoneSigninOtpStore.get(normalizedPhone);
+        const otpKey = getCanonicalOtpKey(phone);
+        const rawDigitsKey = normalizePhoneForStorage(phone);
+        const otpData = websitePhoneSigninOtpStore.get(otpKey) || websitePhoneSigninOtpStore.get(rawDigitsKey);
+        const matchedKey = websitePhoneSigninOtpStore.has(otpKey) ? otpKey : rawDigitsKey;
 
         if (!otpData) {
             return res.status(404).json({
@@ -192,13 +178,13 @@ const websiteSigninWithPhoneVerify = async (req, res) => {
             });
         }
         if (Date.now() > otpData.expiresAt) {
-            websitePhoneSigninOtpStore.delete(normalizedPhone);
+            websitePhoneSigninOtpStore.delete(matchedKey);
             return res.status(400).json({
                 message: "OTP has expired. Please request a new OTP."
             });
         }
         if (otpData.attempts >= otpData.maxAttempts) {
-            websitePhoneSigninOtpStore.delete(normalizedPhone);
+            websitePhoneSigninOtpStore.delete(matchedKey);
             return res.status(429).json({
                 message: "Maximum verification attempts exceeded. Please request a new OTP."
             });
@@ -212,7 +198,7 @@ const websiteSigninWithPhoneVerify = async (req, res) => {
             });
         }
 
-        websitePhoneSigninOtpStore.delete(normalizedPhone);
+        websitePhoneSigninOtpStore.delete(matchedKey);
 
         const customerDb = await resolveCustomerConnection(req);
         if (!customerDb) return res.status(500).json({ message: "Failed to connect to customer database." });
