@@ -13,7 +13,7 @@ let cachedSnsClientKey = "";
  * to the default AWS SDK credential chain (e.g., EC2 IAM role) when static keys are unset.
  */
 const getSnsClient = () => {
-    const region = process.env.AWS_REGION || "us-east-1";
+    const region = process.env.AWS_REGION || "eu-central-1";
     const accessKeyId = process.env.AWS_ACCESS_KEY_ID || "";
     const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY || "";
     const cacheKey = `${region}:${accessKeyId ? "static" : "default"}`;
