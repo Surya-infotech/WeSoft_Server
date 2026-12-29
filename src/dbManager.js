@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 require("dotenv").config();
 const {
-    MONGO_CONNECTION_OPTIONS,
+    TENANT_MONGO_CONNECTION_OPTIONS,
     attachConnectionListeners,
     attachModelIdempotencyGuard,
 } = require("./mongoConfig");
@@ -33,6 +33,19 @@ const evictLeastRecentlyUsedConnection = (excludeDbName) => {
     }
 };
 
+const buildTenantConnectionUrl = (baseUri, dbName) => {
+    const cleanBase = String(baseUri || "").trim();
+    const [baseWithoutQuery, rawQuery = ""] = cleanBase.split("?");
+    const normalizedBase = baseWithoutQuery.endsWith("/") ? baseWithoutQuery : `${baseWithoutQuery}/`;
+    const params = new URLSearchParams(rawQuery);
+    if (!params.has("retryWrites")) params.set("retryWrites", "true");
+    if (!params.has("w")) params.set("w", "majority");
+    if (!cleanBase.startsWith("mongodb+srv://") && !params.has("authSource")) {
+        params.set("authSource", "admin");
+    }
+    return `${normalizedBase}${dbName}?${params.toString()}`;
+};
+
 const getDatabaseConnection = async (dbName) => {
     if (!dbName) throw new Error("Database name is missing!");
 
@@ -55,8 +68,8 @@ const getDatabaseConnection = async (dbName) => {
 
             evictLeastRecentlyUsedConnection(dbName);
 
-            const connectionUrl = `${MONGODB_CONNECTION_STRING}${dbName}?retryWrites=true&w=majority`;
-            const newConnection = await mongoose.createConnection(connectionUrl, MONGO_CONNECTION_OPTIONS).asPromise();
+            const connectionUrl = buildTenantConnectionUrl(MONGODB_CONNECTION_STRING, dbName);
+            const newConnection = await mongoose.createConnection(connectionUrl, TENANT_MONGO_CONNECTION_OPTIONS).asPromise();
 
             attachModelIdempotencyGuard(newConnection);
             attachConnectionListeners(newConnection, dbName);
@@ -78,4 +91,4 @@ const getDatabaseConnection = async (dbName) => {
     return connectPromise;
 };
 
-module.exports = { getDatabaseConnection };
+module.exports = { getDatabaseConnection, buildTenantConnectionUrl };

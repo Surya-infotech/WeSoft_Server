@@ -164,3 +164,20 @@ test("withCronLeaseLock permits one holder at a time and releases lock afterward
     assert.equal(ranCount, 1);
     assert.deepEqual(skipped, { skipped: true, reason: "lock_held" });
 });
+
+test("buildTenantConnectionUrl handles Atlas SRV and self-hosted authSource=admin cleanly", () => {
+    const { buildTenantConnectionUrl } = require("../src/dbManager");
+    const { MONGO_CONNECTION_OPTIONS, TENANT_MONGO_CONNECTION_OPTIONS } = require("../src/mongoConfig");
+
+    assert.equal(
+        buildTenantConnectionUrl("mongodb+srv://user:pass@cluster.mongodb.net/", "Tenant_1"),
+        "mongodb+srv://user:pass@cluster.mongodb.net/Tenant_1?retryWrites=true&w=majority"
+    );
+    assert.equal(
+        buildTenantConnectionUrl("mongodb://wesoftAdmin:pass@127.0.0.1:27017", "Tenant_2"),
+        "mongodb://wesoftAdmin:pass@127.0.0.1:27017/Tenant_2?retryWrites=true&w=majority&authSource=admin"
+    );
+    assert.ok(MONGO_CONNECTION_OPTIONS.maxPoolSize >= 10);
+    assert.ok(TENANT_MONGO_CONNECTION_OPTIONS.maxPoolSize >= 4);
+    assert.equal(TENANT_MONGO_CONNECTION_OPTIONS.minPoolSize, 0);
+});

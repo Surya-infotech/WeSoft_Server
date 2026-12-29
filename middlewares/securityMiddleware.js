@@ -129,7 +129,7 @@ const strictAuthLimiter = (req, res, next) => {
 
 const globalApiLimiter = rateLimit({
     windowMs: 60 * 1000,
-    max: 300,
+    max: Math.max(300, Number(process.env.GLOBAL_RATE_LIMIT_MAX) || 1500),
     standardHeaders: true,
     legacyHeaders: false,
     skip: (req) => req.path === "/Status" || req.path.startsWith("/Webhook"),

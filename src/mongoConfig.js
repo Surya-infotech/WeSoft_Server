@@ -9,8 +9,7 @@ const logger = createLogger("mongoConfig");
  * idle timeouts. `minPoolSize: 0` + `maxIdleTimeMS: 45000` cleanly retires idle sockets
  * before NAT or Atlas drops them (`write ECONNRESET`).
  */
-const MONGO_CONNECTION_OPTIONS = Object.freeze({
-    maxPoolSize: 10,
+const SHARED_MONGO_POOL_BASE = {
     minPoolSize: 0,
     maxIdleTimeMS: 45000,
     serverSelectionTimeoutMS: 10000,
@@ -19,6 +18,16 @@ const MONGO_CONNECTION_OPTIONS = Object.freeze({
     heartbeatFrequencyMS: 10000,
     retryReads: true,
     retryWrites: true,
+};
+
+const MONGO_CONNECTION_OPTIONS = Object.freeze({
+    ...SHARED_MONGO_POOL_BASE,
+    maxPoolSize: Math.max(10, Number(process.env.MONGO_MAX_POOL_SIZE)),
+});
+
+const TENANT_MONGO_CONNECTION_OPTIONS = Object.freeze({
+    ...SHARED_MONGO_POOL_BASE,
+    maxPoolSize: Math.max(4, Number(process.env.TENANT_MAX_POOL_SIZE)),
 });
 
 const TRANSIENT_NETWORK_REGEX =
@@ -91,6 +100,7 @@ const attachModelIdempotencyGuard = (conn) => {
 
 module.exports = {
     MONGO_CONNECTION_OPTIONS,
+    TENANT_MONGO_CONNECTION_OPTIONS,
     withTransientMongoRetry,
     attachConnectionListeners,
     attachModelIdempotencyGuard,
