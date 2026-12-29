@@ -13,13 +13,13 @@ const TX_UNSUPPORTED_REGEX =
  */
 const supportsReplicaSetTransactions = async (conn) => {
     if (!conn || typeof conn.startSession !== "function") return false;
-    if (typeof conn._savorySupportsTransactions === "boolean") {
-        return conn._savorySupportsTransactions;
+    if (typeof conn._wesoftSupportsTransactions === "boolean") {
+        return conn._wesoftSupportsTransactions;
     }
 
     const nativeDb = conn.db;
     if (!nativeDb || typeof nativeDb.admin !== "function") {
-        conn._savorySupportsTransactions = false;
+        conn._wesoftSupportsTransactions = false;
         return false;
     }
 
@@ -30,11 +30,11 @@ const supportsReplicaSetTransactions = async (conn) => {
                 ? await admin.command({ hello: 1 }).catch(() => admin.command({ isMaster: 1 }))
                 : null;
         const supported = Boolean(hello && (hello.setName || hello.msg === "isdbgrid"));
-        conn._savorySupportsTransactions = supported;
+        conn._wesoftSupportsTransactions = supported;
         return supported;
     } catch (err) {
         logger.debug("Topology check fell back to non-transactional mode", err?.message || err);
-        conn._savorySupportsTransactions = false;
+        conn._wesoftSupportsTransactions = false;
         return false;
     }
 };
@@ -66,7 +66,7 @@ const withMongoTransactionIfReplicaSet = async (
         session = await conn.startSession();
     } catch (startErr) {
         if (TX_UNSUPPORTED_REGEX.test(String(startErr?.message || ""))) {
-            conn._savorySupportsTransactions = false;
+            conn._wesoftSupportsTransactions = false;
             return workFn(null);
         }
         throw startErr;
@@ -88,7 +88,7 @@ const withMongoTransactionIfReplicaSet = async (
 
         if (TX_UNSUPPORTED_REGEX.test(String(txErr?.message || ""))) {
             logger.warn("MongoDB topology does not support transactions; running fallback path.");
-            conn._savorySupportsTransactions = false;
+            conn._wesoftSupportsTransactions = false;
             return workFn(null);
         }
         throw txErr;

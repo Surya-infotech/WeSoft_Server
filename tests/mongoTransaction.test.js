@@ -106,5 +106,5 @@ test("withMongoTransactionIfReplicaSet falls back gracefully when server rejects
 
     assert.equal(res, "standalone-ok");
     assert.equal(attempts, 2);
-    assert.equal(trickyConn._savorySupportsTransactions, false);
+    assert.equal(trickyConn._wesoftSupportsTransactions, false);
 });

@@ -61,8 +61,8 @@ const withTransientMongoRetry = async (fn, { retries = 2, delayMs = 750 } = {}) 
 };
 
 const attachConnectionListeners = (conn, label) => {
-    if (!conn || conn._savoryListenersAttached) return conn;
-    conn._savoryListenersAttached = true;
+    if (!conn || conn._wesoftListenersAttached) return conn;
+    conn._wesoftListenersAttached = true;
 
     conn.on("error", (err) => {
         logger.error(`MongoDB Error (${label})`, err?.message || err);
@@ -75,10 +75,10 @@ const attachConnectionListeners = (conn, label) => {
  * instead of throwing `OverwriteModelError` across shared pooled connections.
  */
 const attachModelIdempotencyGuard = (conn) => {
-    if (!conn || conn._savoryModelGuardAttached || typeof conn.model !== "function") {
+    if (!conn || conn._wesoftModelGuardAttached || typeof conn.model !== "function") {
         return conn;
     }
-    conn._savoryModelGuardAttached = true;
+    conn._wesoftModelGuardAttached = true;
     const origModel = conn.model.bind(conn);
     conn.model = function (name, schema, collection) {
         if (this.models && this.models[name]) {
