@@ -9,7 +9,7 @@ const { createLogger } = require("../utils/logger");
 
 const logger = createLogger("dbManager");
 
-const MAX_TENANT_CONNECTIONS = Math.max(10, Number(process.env.MAX_TENANT_CONNECTIONS) || 50);
+const MAX_TENANT_CONNECTIONS = Math.max(10, Number(process.env.MAX_TENANT_CONNECTIONS));
 const connections = new Map();
 const pendingConnections = new Map();
 
